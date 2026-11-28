@@ -145,7 +145,7 @@
     border-top: 1px solid var(--line-ink, oklch(from var(--text-primary) l c h / 16%));
 
     @media (width <= 600px) {
-      flex-direction: column;
+      flex-direction: column-reverse;
 
       button {
         width: 100%;
