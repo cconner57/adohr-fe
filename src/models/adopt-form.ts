@@ -30,10 +30,10 @@ export interface IAdoptFormState {
   roommatesNames: string[]
   childrenNamesAges: { name: string; age: string }[]
   currentPets: CurrentPet[]
-  currentlyHavePets: string | null
+  currentlyHavePets: 'Yes' | 'No' | null
 
   pastPets: PastPet[]
-  ownPetsBefore: string | null
+  ownPetsBefore: 'Yes' | 'No' | null
   email: string | null
   address: string | null
   addressLine2: string | null
@@ -42,7 +42,7 @@ export interface IAdoptFormState {
   zip: string | null
   phoneNumber: string | null
   cellPhoneNumber: string | null
-  adultMembersAgreed: string | null
+  adultMembersAgreed: 'Yes' | 'No' | null
   homeType: string | null
   homeOwnership: string | null
   landlordName: string | null
@@ -82,8 +82,8 @@ export interface IAdoptFormState {
   surrenderPlan: string | null
 
   foodTypeBrand: string | null
-  affordVetCare: string | null
-  affordEmergencyCost: string | null
+  affordVetCare: 'Yes' | 'No' | null
+  affordEmergencyCost: 'Yes' | 'No' | null
 
   agreementSignature1: string | null
 

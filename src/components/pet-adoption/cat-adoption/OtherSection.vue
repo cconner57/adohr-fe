@@ -3,6 +3,7 @@ import { storeToRefs } from 'pinia'
 import { computed } from 'vue'
 
 import { useAdoptionStore } from '../../../stores/adoption'
+import ButtonToggle from '../../common/ui/ButtonToggle.vue'
 import InputField from '../../common/ui/InputField.vue'
 import InputSelectGroup from '../../common/ui/InputSelectGroup.vue'
 import InputTextArea from '../../common/ui/InputTextArea.vue'
@@ -402,29 +403,33 @@ const surrenderOptions = computed(() => {
       @blur="props.handleBlur?.('surrenderPlan')"
     />
 
-    <InputField
-      v-model="formState.affordVetCare"
+    <ButtonToggle
       :label="`Can you afford regular veterinary care for this ${props.animalLabel} - including yearly vaccinations, annual physical exams, dental care, etc. ($300 or more per year)?`"
-      name="affordVetCare"
-      placeholder="Yes/No"
-      required
+      :modelValue="formState.affordVetCare"
+      @update:modelValue="
+        (val) => {
+          formState.affordVetCare = val as 'Yes' | 'No'
+          props.handleBlur?.('affordVetCare')
+        }
+      "
       :hasError="
         (props.touched?.affordVetCare && !formState.affordVetCare) ||
         (props.hasAttemptedSubmit && !formState.affordVetCare)
       "
-      @blur="props.handleBlur?.('affordVetCare')"
     />
-    <InputField
-      v-model="formState.affordEmergencyCost"
+    <ButtonToggle
       label="Can you afford serious injury or illness costs ($1000 or more)?"
-      name="affordEmergencyCost"
-      placeholder="Yes/No"
-      required
+      :modelValue="formState.affordEmergencyCost"
+      @update:modelValue="
+        (val) => {
+          formState.affordEmergencyCost = val as 'Yes' | 'No'
+          props.handleBlur?.('affordEmergencyCost')
+        }
+      "
       :hasError="
         (props.touched?.affordEmergencyCost && !formState.affordEmergencyCost) ||
         (props.hasAttemptedSubmit && !formState.affordEmergencyCost)
       "
-      @blur="props.handleBlur?.('affordEmergencyCost')"
     />
   </div>
 </template>

@@ -2,6 +2,7 @@
 import { storeToRefs } from 'pinia'
 
 import { useAdoptionStore } from '../../../stores/adoption'
+import ButtonToggle from '../../common/ui/ButtonToggle.vue'
 import InputField from '../../common/ui/InputField.vue'
 import InputSelectGroup from '../../common/ui/InputSelectGroup.vue'
 
@@ -34,11 +35,10 @@ const removePet = (index: number) => {
 <template>
   <div class="past-pets-section">
     <h2 class="section-title">Past Pets in Household</h2>
-    <InputSelectGroup
+    <ButtonToggle
       label="Did you have pets in the past?"
-      :options="['Yes', 'No']"
       :modelValue="formState.ownPetsBefore"
-      @update:modelValue="(val) => (formState.ownPetsBefore = val as string)"
+      @update:modelValue="(val) => (formState.ownPetsBefore = val as 'Yes' | 'No')"
       :hasError="
         (props.touched?.ownPetsBefore && !formState.ownPetsBefore) ||
         (props.hasAttemptedSubmit && !formState.ownPetsBefore)
