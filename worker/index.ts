@@ -2,15 +2,18 @@ import {
   buildCanonicalUrl,
   DEFAULT_OG_IMAGE,
   escapeHtmlAttr,
+  type IPublicPetPayload,
   type IRouteSeoConfig,
   normalizePathname,
+  resolvePublicPetPhotoUrl,
   resolveRouteSeoConfig,
   SITE_NAME,
   SITE_ORIGIN,
+  unwrapPublicPetListPayload,
+  unwrapPublicPetPayload,
 } from '../src/constants/seo'
 
 const API_ORIGIN = 'https://api.adoption-os.com'
-const R2_PUBLIC_ORIGIN = 'https://pub-768b3a497dc648f2895152092bf57934.r2.dev'
 const ADOHR_ORG_ID = '8a036aaf-1e74-4e4d-949e-c017ca566e46'
 
 /* eslint-disable no-unused-vars */
@@ -38,31 +41,6 @@ declare const HTMLRewriter: {
   new (): IHtmlRewriter
 }
 
-interface IPublicPetPayload {
-  id?: string
-  slug?: string
-  name?: string
-  species?: string
-  sex?: string
-  physical?: {
-    breed?: string
-    ageGroup?: string
-    size?: string
-  }
-  descriptions?: {
-    primary?: string | null
-    fun?: string | null
-    spotlight?: string | null
-    behavioral?: string | null
-    personal?: string | null
-    general?: string | null
-    story?: string | null
-  }
-  photos?: Array<string | { url?: string; photoUrl?: string; uri?: string; isPrimary?: boolean }>
-  photoUrl?: string
-  primaryPhoto?: string
-}
-
 const KNOWN_ASSETS_REGEX =
   /\.(css|js|mjs|json|png|jpg|jpeg|webp|svg|ico|woff2?|ttf|eot|txt|xml|html|pdf|map)$/i
 
@@ -73,35 +51,6 @@ const stripHtml = (input: string): string => {
 const truncateText = (input: string, maxLength: number): string => {
   if (input.length <= maxLength) return input
   return `${input.slice(0, Math.max(0, maxLength - 1)).trimEnd()}…`
-}
-
-const resolvePetPhotoUrl = (pet: IPublicPetPayload): string => {
-  const candidates: string[] = []
-  if (Array.isArray(pet.photos)) {
-    const primary = pet.photos.find(
-      (item) => typeof item === 'object' && item !== null && item.isPrimary,
-    )
-    if (primary && typeof primary === 'object') {
-      const url = primary.url || primary.photoUrl || primary.uri || ''
-      if (url.trim()) candidates.push(url.trim())
-    }
-    for (const item of pet.photos) {
-      if (typeof item === 'string' && item.trim()) {
-        candidates.push(item.trim())
-      } else if (typeof item === 'object' && item !== null) {
-        const url = item.url || item.photoUrl || item.uri || ''
-        if (url.trim()) candidates.push(url.trim())
-      }
-    }
-  }
-  if (pet.photoUrl?.trim()) candidates.push(pet.photoUrl.trim())
-  if (pet.primaryPhoto?.trim()) candidates.push(pet.primaryPhoto.trim())
-
-  const raw = candidates[0]
-  if (!raw) return DEFAULT_OG_IMAGE
-  if (raw.startsWith('http://') || raw.startsWith('https://')) return raw
-  const key = raw.replace(/^\/+/, '').replace(/^pets\//, '')
-  return `${R2_PUBLIC_ORIGIN}/${key}`
 }
 
 const buildHeadTagsHtml = (seo: IRouteSeoConfig, extraJsonLd?: string): string => {
@@ -155,9 +104,8 @@ const fetchPublicPet = async (idOrSlug: string): Promise<{ pet: IPublicPetPayloa
       return { pet: null, notFound: false }
     }
 
-    const body = (await resp.json()) as { data?: { pet?: IPublicPetPayload }; pet?: IPublicPetPayload } & IPublicPetPayload
-    const pet = body?.data?.pet ?? body?.pet ?? (body?.name ? body : null)
-    return { pet, notFound: false }
+    const body: unknown = await resp.json()
+    return { pet: unwrapPublicPetPayload(body), notFound: false }
   } catch {
     return { pet: null, notFound: false }
   }
@@ -175,8 +123,8 @@ const fetchAvailablePetLinks = async (speciesFilter?: 'cat' | 'dog'): Promise<st
     } as RequestInit)
     if (!resp.ok) return ''
 
-    const payload = (await resp.json()) as { data?: { pets?: IPublicPetPayload[] }; pets?: IPublicPetPayload[] }
-    const pets = payload?.data?.pets ?? payload?.pets ?? []
+    const payload: unknown = await resp.json()
+    const pets = unwrapPublicPetListPayload(payload)
     const filtered = speciesFilter
       ? pets.filter((p) => (p.species || '').toLowerCase().includes(speciesFilter))
       : pets
@@ -301,7 +249,7 @@ const handlePetDetailPage = async (
   )
   const fallbackDesc = `Meet ${pet.name}, an adoptable ${titleDescriptor.toLowerCase()} at A Dream of Home Rescue in Pasadena & Southern California.`
   const petDescription = bioRaw ? truncateText(`${pet.name}: ${bioRaw}`, 158) : fallbackDesc
-  const photoUrl = resolvePetPhotoUrl(pet)
+  const photoUrl = resolvePublicPetPhotoUrl(pet)
   const canonicalPath = `/adopt/${slugOrId}`
   const canonicalUrl = buildCanonicalUrl(canonicalPath)
 
@@ -354,6 +302,10 @@ export default {
     }
 
     const pathname = normalizePathname(url.pathname)
+
+    if (pathname === '/index.html' && (request.method === 'GET' || request.method === 'HEAD')) {
+      return Response.redirect(buildCanonicalUrl('/'), 301)
+    }
 
     if (pathname === '/sitemap.xml') {
       try {

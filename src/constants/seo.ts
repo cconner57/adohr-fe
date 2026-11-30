@@ -3,6 +3,99 @@ export const SITE_NAME = 'A Dream of Home Rescue'
 export const SITE_SHORT_NAME = 'ADOHR'
 export const DEFAULT_OG_IMAGE = `${SITE_ORIGIN}/images/hero-dog.jpg`
 export const SITE_LOGO_IMAGE = `${SITE_ORIGIN}/images/adohr-logo.png`
+export const R2_PUBLIC_ORIGIN = 'https://pub-768b3a497dc648f2895152092bf57934.r2.dev'
+
+export interface IPublicPetPhoto {
+  url?: string
+  photoUrl?: string
+  uri?: string
+  isPrimary?: boolean
+}
+
+export interface IPublicPetPayload {
+  id?: string
+  slug?: string
+  name?: string
+  species?: string
+  sex?: string
+  physical?: {
+    breed?: string
+    ageGroup?: string
+    size?: string
+  }
+  descriptions?: {
+    primary?: string | null
+    fun?: string | null
+    spotlight?: string | null
+    behavioral?: string | null
+    personal?: string | null
+    general?: string | null
+    story?: string | null
+  }
+  photos?: Array<string | IPublicPetPhoto>
+  photoUrl?: string
+  primaryPhoto?: string
+}
+
+const isRecord = (val: unknown): val is Record<string, unknown> => {
+  return typeof val === 'object' && val !== null && !Array.isArray(val)
+}
+
+const isPetRecord = (val: unknown): val is IPublicPetPayload => {
+  return isRecord(val) && (typeof val.name === 'string' || typeof val.id === 'string')
+}
+
+export const unwrapPublicPetPayload = (body: unknown): IPublicPetPayload | null => {
+  if (!isRecord(body)) return null
+  if (isRecord(body.data)) {
+    if (isPetRecord(body.data.pet)) return body.data.pet
+    if (isPetRecord(body.data)) return body.data
+  }
+  if (isPetRecord(body.pet)) return body.pet
+  if (isPetRecord(body)) return body
+  return null
+}
+
+export const unwrapPublicPetListPayload = (body: unknown): IPublicPetPayload[] => {
+  if (Array.isArray(body)) return body.filter(isPetRecord)
+  if (!isRecord(body)) return []
+  if (Array.isArray(body.data)) return body.data.filter(isPetRecord)
+  if (isRecord(body.data) && Array.isArray(body.data.pets)) {
+    return body.data.pets.filter(isPetRecord)
+  }
+  if (Array.isArray(body.pets)) return body.pets.filter(isPetRecord)
+  return []
+}
+
+export const resolvePublicPetPhotoUrl = (
+  pet: IPublicPetPayload,
+  r2Origin = R2_PUBLIC_ORIGIN,
+): string => {
+  const candidates: string[] = []
+  if (Array.isArray(pet.photos)) {
+    const primary = pet.photos.find((item) => typeof item === 'object' && item !== null && item.isPrimary)
+    if (primary && typeof primary === 'object') {
+      const url = primary.url || primary.photoUrl || primary.uri || ''
+      if (url.trim()) candidates.push(url.trim())
+    }
+    for (const item of pet.photos) {
+      if (typeof item === 'string' && item.trim()) {
+        candidates.push(item.trim())
+      } else if (typeof item === 'object' && item !== null) {
+        const url = item.url || item.photoUrl || item.uri || ''
+        if (url.trim()) candidates.push(url.trim())
+      }
+    }
+  }
+  if (pet.photoUrl?.trim()) candidates.push(pet.photoUrl.trim())
+  if (pet.primaryPhoto?.trim()) candidates.push(pet.primaryPhoto.trim())
+
+  const raw = candidates[0]
+  if (!raw) return DEFAULT_OG_IMAGE
+  if (raw.startsWith('http://') || raw.startsWith('https://')) return raw
+  const key = raw.replace(/^\/+/, '').replace(/^pets\//, '')
+  return `${r2Origin}/${key}`
+}
 
 export interface IRouteSeoConfig {
   title: string

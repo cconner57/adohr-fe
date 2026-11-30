@@ -1,6 +1,12 @@
 import { beforeEach, describe, expect, it } from 'vitest'
 
 import {
+  R2_PUBLIC_ORIGIN,
+  resolvePublicPetPhotoUrl,
+  unwrapPublicPetListPayload,
+  unwrapPublicPetPayload,
+} from '../../constants/seo'
+import {
   applyRouteSeo,
   applySeoMeta,
   removeStructuredData,
@@ -66,5 +72,35 @@ describe('useSeoMeta', () => {
 
     removeStructuredData('pet-detail')
     expect(document.head.querySelector('script[data-seo-ld="pet-detail"]')).toBeNull()
+  })
+
+  it('unwraps public pet and list payloads and strips pets/ prefix for R2 URLs', () => {
+    const pet = unwrapPublicPetPayload({
+      data: {
+        id: '772e04bb485eab9f6bfadeea05f1e471',
+        slug: 'albie-772e0',
+        name: 'Albie',
+        photos: [
+          {
+            url: 'pets/772e04bb485eab9f6bfadeea05f1e471/photos/albie.jpg',
+            isPrimary: true,
+          },
+        ],
+      },
+    })
+
+    expect(pet?.name).toBe('Albie')
+    expect(resolvePublicPetPhotoUrl(pet!)).toBe(
+      `${R2_PUBLIC_ORIGIN}/772e04bb485eab9f6bfadeea05f1e471/photos/albie.jpg`,
+    )
+
+    const pets = unwrapPublicPetListPayload({
+      data: [
+        { id: '1', slug: 'achilles-a94eb', name: 'Achilles' },
+        { id: '2', slug: 'albie-772e0', name: 'Albie' },
+      ],
+    })
+    expect(pets).toHaveLength(2)
+    expect(pets[0]?.slug).toBe('achilles-a94eb')
   })
 })
