@@ -9,7 +9,17 @@
   "assets": {
     "binding": "ASSETS",
     "not_found_handling": "single-page-application",
-    "run_worker_first": ["/", "/index.html"]
+    "run_worker_first": [
+      "/*",
+      "!/assets/*",
+      "!/images/*",
+      "!/.well-known/*",
+      "!/favicon.ico",
+      "!/apple-touch-icon.png",
+      "!/legal.html",
+      "!/llms.txt",
+      "!/robots.txt"
+    ]
   },
   "compatibility_flags": [
     "nodejs_compat"
