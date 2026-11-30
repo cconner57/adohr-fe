@@ -11,7 +11,7 @@ import Footer from '@/components/common/footer/Footer.vue'
 </script>
 
 <template>
-  <main class="about">
+  <div class="about">
     <AboutHero />
     <AboutStory />
     <AboutMission />
@@ -21,7 +21,7 @@ import Footer from '@/components/common/footer/Footer.vue'
     <SupportOurMission />
     <SurrenderCat />
     <Footer borderTopColor="white" />
-  </main>
+  </div>
 </template>
 
 <style scoped lang="css">

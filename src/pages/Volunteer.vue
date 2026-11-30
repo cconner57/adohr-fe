@@ -215,7 +215,7 @@ watch(
 </script>
 
 <template>
-  <main class="volunteer-page">
+  <div class="volunteer-page">
     <section class="page-shell">
       <div v-if="!isSubmitted" class="form-container">
         <form
@@ -437,7 +437,7 @@ watch(
     </section>
 
     <Footer borderTopColor="white" />
-  </main>
+  </div>
 </template>
 
 <style scoped src="./Volunteer.css"></style>

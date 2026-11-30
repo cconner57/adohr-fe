@@ -46,7 +46,7 @@ onMounted(() => {
     <!-- 1. Hero Section -->
     <HeroSection />
 
-    <main id="main-content">
+    <div class="home-main">
       <!-- 2. Upcoming Adoption Events Band -->
       <section
         v-if="!isEventsFetched || isEventsLoading || hasUpcomingEvents"
@@ -127,7 +127,7 @@ onMounted(() => {
               title="Adopt a pet"
               subtitle="Find your perfect companion"
               color="blue"
-              @click="() => router.push('/adopt')"
+              to="/adopt"
               class="hover-scale"
             />
             <BannerButton
@@ -136,7 +136,7 @@ onMounted(() => {
               title="Foster a pet"
               subtitle="Open your home, save a life"
               color="purple"
-              @click="() => router.push('/foster')"
+              to="/foster"
               class="hover-scale"
             />
             <BannerButton
@@ -145,13 +145,13 @@ onMounted(() => {
               title="Donate"
               subtitle="Help us rescue more animals"
               color="green"
-              @click="() => router.push('/donate')"
+              to="/donate"
               class="hover-scale"
             />
           </section>
         </div>
       </section>
-    </main>
+    </div>
 
     <Footer />
   </div>

@@ -9,6 +9,7 @@ const props = withDefaults(
     subtitle: string
     color: string
     type?: 'button' | 'submit' | 'reset'
+    to?: string
   }>(),
   {
     imgSrc: '',
@@ -24,14 +25,16 @@ const imgSrcComputed = computed(() => (props.imgSrc && props.imgSrc.length ? pro
 </script>
 
 <template>
-  <button
+  <component
+    :is="props.to ? 'RouterLink' : 'button'"
+    :to="props.to"
+    :type="props.to ? undefined : props.type"
     class="banner-button"
     :class="{
       'button-color-blue': props.color === 'blue',
       'button-color-green': props.color === 'green',
       'button-color-purple': props.color === 'purple',
     }"
-    :type="props.type"
   >
     <svg
       v-if="props.icon === 'adopt' || props.icon === 'paw'"
@@ -81,7 +84,7 @@ const imgSrcComputed = computed(() => (props.imgSrc && props.imgSrc.length ? pro
       <span class="banner-title">{{ props.title }}</span>
       <p>{{ props.subtitle }}</p>
     </div>
-  </button>
+  </component>
 </template>
 
 <style scoped lang="css">
@@ -92,6 +95,7 @@ const imgSrcComputed = computed(() => (props.imgSrc && props.imgSrc.length ? pro
   gap: 12px;
   padding: 24px;
   border-radius: var(--radius-md);
+  text-decoration: none;
   cursor: pointer;
   min-height: 160px;
   height: auto;

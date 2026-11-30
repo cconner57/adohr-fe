@@ -1,6 +1,5 @@
 <script setup lang="ts">
 import { computed, type PropType, ref, watch } from 'vue'
-import { useRouter } from 'vue-router'
 
 import BondedPairBadge from '@/components/common/ui/BondedPairBadge.vue'
 import Button from '@/components/common/ui/Button.vue'
@@ -8,7 +7,6 @@ import Capsules from '@/components/common/ui/Capsules.vue'
 import ImagePlaceholder from '@/components/common/ui/ImagePlaceholder.vue'
 import { useFavorites } from '@/composables/useFavorites'
 import { useMetrics } from '@/composables/useMetrics'
-import { goToAdopt } from '@/utils/navigate'
 
 import PetPhotoBadges from './PetPhotoBadges.vue'
 
@@ -89,7 +87,13 @@ const props = defineProps({
     default: '',
   },
 })
-const router = useRouter()
+const petRoutePath = computed(() => `/adopt/${encodeURIComponent(props.id.toLowerCase())}`)
+const petAltText = computed(() => {
+  const details = props.capsules.filter((c) => c && c !== 'Invalid Date').slice(0, 2).join(', ')
+  return details
+    ? `${props.name} (${details}) — adoptable pet at A Dream of Home Rescue`
+    : `${props.name} — adoptable pet at A Dream of Home Rescue`
+})
 
 const r2BaseUrl = computed(() => (import.meta.env.VITE_R2_PUBLIC_URL as string) ?? '')
 const photoSrc = computed(() => {
@@ -129,9 +133,8 @@ watch(photoSrc, () => {
 const { submitMetric } = useMetrics()
 const { isFavorite, toggleFavorite } = useFavorites()
 
-function handleAdopt() {
+function trackPetClick() {
   submitMetric('spotlight_click', { petId: props.id, petName: props.name })
-  goToAdopt(router, props.id.toLowerCase())
 }
 </script>
 
@@ -143,33 +146,27 @@ function handleAdopt() {
         class="img-placeholder"
         aria-hidden="true"
       ></div>
-      <img
-        v-if="!imgError && photoSrc"
-        :src="photoSrc"
-        :alt="props.name"
-        height="250"
-        width="240"
-        loading="lazy"
-        :style="{ viewTransitionName: 'pet-' + props.id }"
-        :fetchpriority="priority ? 'high' : 'auto'"
-        :class="{ loaded: isImageLoaded }"
-        tabindex="0"
-        role="link"
+      <RouterLink
+        :to="petRoutePath"
+        class="img-link"
         :aria-label="`View details for ${props.name}`"
-        @load="onImgLoad"
-        @error="onImgError"
-        @click="handleAdopt"
-        @keydown.enter.prevent="handleAdopt"
-      />
-      <ImagePlaceholder
-        v-else
-        icon="paw"
-        tabindex="0"
-        role="link"
-        :aria-label="`View details for ${props.name}`"
-        @click="handleAdopt"
-        @keydown.enter.prevent="handleAdopt"
-      />
+        @click="trackPetClick"
+      >
+        <img
+          v-if="!imgError && photoSrc"
+          :src="photoSrc"
+          :alt="petAltText"
+          height="250"
+          width="240"
+          loading="lazy"
+          :style="{ viewTransitionName: 'pet-' + props.id }"
+          :fetchpriority="priority ? 'high' : 'auto'"
+          :class="{ loaded: isImageLoaded }"
+          @load="onImgLoad"
+          @error="onImgError"
+        />
+        <ImagePlaceholder v-else icon="paw" />
+      </RouterLink>
 
       <button
         type="button"
@@ -227,7 +224,7 @@ function handleAdopt() {
       </div>
 
       <div class="adopt-button">
-        <Button :title="buttonTitle" color="blue" @click="handleAdopt" :fullWidth="true" />
+        <Button :title="buttonTitle" :to="petRoutePath" color="blue" @click="trackPetClick" :fullWidth="true" />
       </div>
     </div>
   </div>

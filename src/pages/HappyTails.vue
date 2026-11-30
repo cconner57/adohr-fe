@@ -49,7 +49,7 @@ watch(
 </script>
 
 <template>
-  <main class="happy-tails-page">
+  <div class="happy-tails-page">
     <section class="hero">
       <div class="content-wrapper" v-scroll-reveal>
         <p class="eyebrow">From rescue to home</p>
@@ -162,7 +162,7 @@ watch(
         <router-link to="/adopt" class="cta-button">View Adoptable Pets</router-link>
       </div>
     </section>
-  </main>
+  </div>
   
   <Footer />
   <SubmitHappyTailModal :isOpen="isSubmitModalOpen" @close="isSubmitModalOpen = false" />

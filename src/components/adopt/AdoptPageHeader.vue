@@ -1,5 +1,7 @@
 <script setup lang="ts">
-defineProps<{
+import { computed } from 'vue'
+
+const props = defineProps<{
   pet: boolean
   activeFilter: string
   isFilterPanelOpen: boolean
@@ -26,15 +28,28 @@ const emit = defineEmits<{
   'update:search-query': [query: string]
   'open-matcher': []
 }>()
+
+const headerTitle = computed(() => {
+  if (props.activeFilter === 'Cat') return 'Adoptable cats & kittens'
+  if (props.activeFilter === 'Dog') return 'Adoptable dogs & puppies'
+  return 'Find your new best friend'
+})
+
+const headerSubtitle = computed(() => {
+  if (props.activeFilter === 'Cat') {
+    return 'Meet rescued cats and kittens across Pasadena and Southern California ready for loving homes'
+  }
+  if (props.activeFilter === 'Dog') {
+    return 'Meet rescued dogs and puppies across Pasadena and Southern California ready for loving homes'
+  }
+  return 'Search adoptable cats and dogs across Southern California. Every adoption helps us rescue another life'
+})
 </script>
 
 <template>
   <div class="header" v-if="!pet">
-    <h1>Find your new best friend</h1>
-    <p>
-      Search adoptable cats and dogs across Southern California. Every adoption helps us rescue
-      another life
-    </p>
+    <h1>{{ headerTitle }}</h1>
+    <p>{{ headerSubtitle }}</p>
 
     <!-- Search Input Bar -->
     <div class="search-bar-wrapper">

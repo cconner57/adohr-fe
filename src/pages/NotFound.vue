@@ -15,7 +15,7 @@ const handleGoAdopt = () => {
 </script>
 
 <template>
-  <main id="main-content" class="not-found-container" aria-labelledby="not-found-heading">
+  <section class="not-found-container" aria-labelledby="not-found-heading">
     <div class="content">
       <img
         src="/images/404.jpeg"
@@ -52,7 +52,7 @@ const handleGoAdopt = () => {
         <router-link to="/foster" class="recovery-link">Foster Program</router-link>
       </nav>
     </div>
-  </main>
+  </section>
 </template>
 
 <style scoped>

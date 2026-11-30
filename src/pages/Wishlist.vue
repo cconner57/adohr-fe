@@ -36,7 +36,7 @@ onMounted(() => {
 </script>
 
 <template>
-  <main class="wishlist-page">
+  <div class="wishlist-page">
     <section class="hero">
       <div class="content-wrapper" v-scroll-reveal>
         <p class="eyebrow">Small gifts, big impact</p>
@@ -183,7 +183,7 @@ onMounted(() => {
     </section>
 
     <Footer />
-  </main>
+  </div>
 </template>
 
 <style scoped src="./Wishlist.css"></style>

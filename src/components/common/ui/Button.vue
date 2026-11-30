@@ -13,6 +13,7 @@ const props = withDefaults(
     fullWidth?: boolean
     disabled?: boolean
     loading?: boolean
+    to?: string
   }>(),
   {
     variant: 'primary',
@@ -69,7 +70,18 @@ const classes = computed(() => {
 </script>
 
 <template>
+  <RouterLink
+    v-if="props.to && !props.disabled && !props.loading"
+    :to="props.to"
+    :class="[classes, 'button-link']"
+    @click="props.onClick && props.onClick()"
+  >
+    <slot
+      ><span>{{ props.title }}</span></slot
+    >
+  </RouterLink>
   <button
+    v-else
     :class="classes"
     @click="props.onClick && props.onClick()"
     :disabled="props.disabled || props.loading"
@@ -82,7 +94,8 @@ const classes = computed(() => {
 </template>
 
 <style scoped lang="css">
-button {
+button,
+.button-link {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -90,6 +103,8 @@ button {
   font-weight: 700;
   letter-spacing: 0.01em;
   border-radius: var(--radius-full);
+  text-decoration: none;
+  box-sizing: border-box;
   transition:
     translate var(--transition-normal),
     box-shadow var(--transition-normal),
@@ -99,12 +114,12 @@ button {
   white-space: nowrap;
   border: 1.5px solid transparent;
 
-  &:hover:not(:disabled) {
+  &:hover:not(:disabled, .button-disabled) {
     cursor: pointer;
     translate: 0 -2px;
   }
 
-  &:active:not(:disabled) {
+  &:active:not(:disabled, .button-disabled) {
     translate: 0 0;
   }
 }

@@ -11,16 +11,16 @@
       type="font/ttf"
       crossorigin
     />
-    <link rel="preload" as="image" href="/images/hero.jpg" />
+    <link rel="preload" as="image" type="image/webp" href="/images/hero-dog.webp" />
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=5, viewport-fit=cover" />
     <meta name="theme-color" content="#ffffff" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta
       name="description"
-      content="Volunteer with A Dream of Home Rescue to help homeless cats and kittens find loving homes. Join our team today!"
+      content="Adopt, foster, or volunteer with A Dream of Home Rescue (ADOHR), a 501(c)(3) nonprofit rescuing and rehoming cats, kittens, and dogs across Pasadena and Southern California."
     />
-    <title>A Dream of Home Rescue</title>
+    <title>A Dream of Home Rescue | Cat &amp; Dog Adoption in Pasadena &amp; Southern California</title>
     <meta name="apple-mobile-web-app-title" content="ADOHR">
     <link rel="apple-touch-icon" href="/apple-touch-icon.png">
     <style>
@@ -56,33 +56,88 @@
 
     <!--app-head-->
 
-    <!-- Schema.org JSON-LD for Nonprofit Verification and Search Engines -->
+    <!-- Schema.org JSON-LD for Nonprofit Verification, Local Adoption Center & Search Engines -->
     <script type="application/ld+json">
     {
       "@context": "https://schema.org",
-      "@type": "NGO",
-      "name": "A DREAM OF HOME RESCUE INC",
-      "legalName": "A DREAM OF HOME RESCUE INC",
-      "alternateName": ["A Dream of Home Rescue", "ADOHR"],
-      "url": "https://www.adohr.org",
-      "logo": "https://www.adohr.org/images/adohr-logo.png",
-      "description": "A 501(c)(3) nonprofit animal rescue organization dedicated to rescuing and rehoming pets in Southern California.",
-      "taxID": "42-3096944",
-      "nonprofitStatus": "Nonprofit501c3",
-      "email": "help.adohr@gmail.com",
-      "address": {
-        "@type": "PostalAddress",
-        "streetAddress": "3016 E Colorado Blvd, Unit 5543",
-        "addressLocality": "Pasadena",
-        "addressRegion": "CA",
-        "postalCode": "91107",
-        "addressCountry": "US"
-      },
-      "sameAs": [
-        "https://www.facebook.com/adohrpets",
-        "https://www.instagram.com/adohrpets",
-        "https://www.adohr.org",
-        "https://adohr.org"
+      "@graph": [
+        {
+          "@type": ["NGO", "AnimalShelter"],
+          "@id": "https://adohr.org/#organization",
+          "name": "A DREAM OF HOME RESCUE INC",
+          "legalName": "A DREAM OF HOME RESCUE INC",
+          "alternateName": ["A Dream of Home Rescue", "ADOHR"],
+          "url": "https://adohr.org",
+          "logo": "https://adohr.org/images/adohr-logo.png",
+          "image": "https://adohr.org/images/hero-dog.jpg",
+          "description": "A 501(c)(3) nonprofit animal rescue organization dedicated to rescuing, rehabilitating, and rehoming cats, kittens, and dogs across Pasadena and Southern California.",
+          "foundingDate": "2026",
+          "taxID": "42-3096944",
+          "nonprofitStatus": "Nonprofit501c3",
+          "email": "help.adohr@gmail.com",
+          "areaServed": [
+            { "@type": "City", "name": "Pasadena" },
+            { "@type": "City", "name": "Altadena" },
+            { "@type": "City", "name": "Arcadia" },
+            { "@type": "City", "name": "Glendale" },
+            { "@type": "AdministrativeArea", "name": "Los Angeles County" },
+            { "@type": "Place", "name": "Southern California" }
+          ],
+          "address": {
+            "@type": "PostalAddress",
+            "streetAddress": "3016 E Colorado Blvd, Unit 5543",
+            "addressLocality": "Pasadena",
+            "addressRegion": "CA",
+            "postalCode": "91107",
+            "addressCountry": "US"
+          },
+          "location": {
+            "@type": "Place",
+            "name": "PetSmart Pasadena Adoption Center (ADOHR)",
+            "hasMap": "https://maps.google.com/?q=PetSmart+3347+E+Foothill+Blvd+Pasadena+CA+91107",
+            "address": {
+              "@type": "PostalAddress",
+              "streetAddress": "3347 E Foothill Blvd",
+              "addressLocality": "Pasadena",
+              "addressRegion": "CA",
+              "postalCode": "91107",
+              "addressCountry": "US"
+            }
+          },
+          "openingHoursSpecification": [
+            {
+              "@type": "OpeningHoursSpecification",
+              "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+              "opens": "10:00",
+              "closes": "12:00"
+            },
+            {
+              "@type": "OpeningHoursSpecification",
+              "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday"],
+              "opens": "18:00",
+              "closes": "20:00"
+            },
+            {
+              "@type": "OpeningHoursSpecification",
+              "dayOfWeek": ["Saturday", "Sunday"],
+              "opens": "12:00",
+              "closes": "16:00"
+            }
+          ],
+          "sameAs": [
+            "https://www.facebook.com/adohrpets",
+            "https://www.instagram.com/adohrpets",
+            "https://adohr.org",
+            "https://www.adohr.org"
+          ]
+        },
+        {
+          "@type": "WebSite",
+          "@id": "https://adohr.org/#website",
+          "url": "https://adohr.org",
+          "name": "A Dream of Home Rescue",
+          "publisher": { "@id": "https://adohr.org/#organization" }
+        }
       ]
     }
     </script>
@@ -105,11 +160,12 @@
       </div>
       <!-- Crawlable legal entity notice kept in raw HTML for crawlers, visually hidden until Vue mounts -->
       <div
+        id="seo-crawl-fallback"
         style="position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); clip-path: inset(50%); white-space: nowrap; border: 0;"
       >
         <h1>A Dream of Home Rescue</h1>
         <p>
-          This website (<strong>www.adohr.org</strong> / <strong>adohr.org</strong>) is the official online portal owned and operated by
+          This website (<strong>adohr.org</strong>) is the official online portal owned and operated by
           <strong>A DREAM OF HOME RESCUE INC</strong>, a registered California 501(c)(3) nonprofit organization.
         </p>
         <p><strong>Charity ID / Federal Tax ID (EIN):</strong> 42-3096944</p>

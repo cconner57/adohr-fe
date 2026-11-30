@@ -2,6 +2,7 @@ import { nextTick } from 'vue'
 import { createRouter, createWebHistory, START_LOCATION } from 'vue-router'
 
 import { useMetrics } from '../composables/useMetrics'
+import { applyRouteSeo } from '../composables/useSeoMeta'
 import Home from '../pages/Home.vue'
 
 const About = () => import('../pages/About.vue')
@@ -47,6 +48,18 @@ const router = createRouter({
       component: PetMedicalProfile,
     },
     { path: '/adopt', name: 'adopt-list', component: Adopt },
+    {
+      path: '/adopt/cats',
+      name: 'adopt-cats',
+      component: Adopt,
+      meta: { initialSpecies: 'Cat' },
+    },
+    {
+      path: '/adopt/dogs',
+      name: 'adopt-dogs',
+      component: Adopt,
+      meta: { initialSpecies: 'Dog' },
+    },
     {
       path: '/adopt/:id',
       name: 'adopt-pet',
@@ -162,6 +175,7 @@ router.afterEach((to) => {
   const uiStore = useUIStore()
 
   uiStore.stopLoading()
+  applyRouteSeo(to.path, to.name === 'not-found')
   submitMetric('page_view', { path: to.fullPath })
 })
 

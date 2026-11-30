@@ -1,4 +1,8 @@
 <script setup lang="ts">
+import { onMounted, onUnmounted } from 'vue'
+
+import { removeStructuredData, setStructuredData } from '@/composables/useSeoMeta'
+
 const faqGroups = [
   {
     title: 'General Questions',
@@ -91,6 +95,27 @@ const faqGroups = [
     ],
   },
 ]
+
+onMounted(() => {
+  setStructuredData('about-faq', {
+    '@context': 'https://schema.org',
+    '@type': 'FAQPage',
+    mainEntity: faqGroups.flatMap((group) =>
+      group.items.map((faq) => ({
+        '@type': 'Question',
+        name: faq.question,
+        acceptedAnswer: {
+          '@type': 'Answer',
+          text: faq.answer,
+        },
+      })),
+    ),
+  })
+})
+
+onUnmounted(() => {
+  removeStructuredData('about-faq')
+})
 </script>
 
 <template>

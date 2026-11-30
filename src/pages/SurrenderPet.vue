@@ -126,7 +126,7 @@ const stepPrefix = computed(() => String(step.value + 1).padStart(2, '0'))
 </script>
 
 <template>
-  <main class="surrender-page">
+  <div class="surrender-page">
     <section class="page-shell">
       <div v-if="!isSubmitted" class="form-container">
         <section
@@ -270,7 +270,7 @@ const stepPrefix = computed(() => String(step.value + 1).padStart(2, '0'))
     </section>
 
     <Footer borderTopColor="white" />
-  </main>
+  </div>
 </template>
 
 <style scoped lang="css">

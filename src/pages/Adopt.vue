@@ -104,15 +104,27 @@ const applyRouteQueryFilters = (q: typeof route.query) => {
   }
 }
 
+const applyRouteSpecies = () => {
+  const path = route?.path || ''
+  const initialSpecies = (route?.meta as { initialSpecies?: string } | undefined)?.initialSpecies
+  if (initialSpecies === 'Cat' || path === '/adopt/cats') {
+    activeFilter.value = 'Cat'
+  } else if (initialSpecies === 'Dog' || path === '/adopt/dogs') {
+    activeFilter.value = 'Dog'
+  }
+}
+
 onMounted(() => {
   fetchUpcomingEvents()
   store.fetchPetsList()
+  applyRouteSpecies()
   applyRouteQueryFilters(route.query)
 })
 
 watch(
-  () => route.query,
-  (q) => {
+  () => [route.query, route?.path] as const,
+  ([q]) => {
+    applyRouteSpecies()
     applyRouteQueryFilters(q)
   },
 )
@@ -286,7 +298,7 @@ const removeFilter = (category: 'age' | 'size' | 'sex' | 'goodWith' | 'special',
         @toggle-filter="isAttendingWeekendOnly = !isAttendingWeekendOnly"
       />
 
-      <main aria-live="polite">
+      <div class="adopt-results" aria-live="polite">
         <span class="sr-only">{{ filteredPets.length }} pets found</span>
         <div v-if="isFetching" class="skeleton-grid" aria-label="Loading adoptable pets...">
           <PetItemSkeleton v-for="n in 8" :key="`skeleton-${n}`" />
@@ -340,7 +352,7 @@ const removeFilter = (category: 'age' | 'size' | 'sex' | 'goodWith' | 'special',
             </div>
           </div>
         </template>
-      </main>
+      </div>
 
       <PetMatcherDrawer
         :isOpen="isMatcherOpen"

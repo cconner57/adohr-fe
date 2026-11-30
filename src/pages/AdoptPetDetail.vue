@@ -1,9 +1,16 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
+import { computed, onUnmounted, ref, watch } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 
 import AdoptDetail from '@/components/adopt/adopt-view/AdoptDetail.vue'
 import AdoptDetailSkeleton from '@/components/adopt/adopt-view/AdoptDetailSkeleton.vue'
+import {
+  applySeoMeta,
+  removeStructuredData,
+  resolvePublicPhotoUrl,
+  setStructuredData,
+} from '@/composables/useSeoMeta'
+import { buildCanonicalUrl, SITE_ORIGIN } from '@/constants/seo'
 import type { IPet } from '@/models/common'
 import { usePetStore } from '@/stores/pets'
 
@@ -21,6 +28,78 @@ const isLoading = ref(true)
 const loadError = ref<string | null>(null)
 let activeLoadToken = 0
 
+const stripText = (value: string): string => {
+  return value.replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim()
+}
+
+const syncPetSeo = (resolvedPet: IPet | null, missing: boolean) => {
+  if (missing) {
+    removeStructuredData('pet-detail')
+    applySeoMeta({
+      title: 'Pet Not Found | A Dream of Home Rescue',
+      description: 'This pet may have already been adopted or the profile link is out of date.',
+      canonicalPath: '/adopt',
+      robots: 'noindex, nofollow',
+    })
+    return
+  }
+  if (!resolvedPet) return
+
+  const slugOrId = (resolvedPet.slug || resolvedPet.id || petId.value).trim()
+  const speciesLabel = resolvedPet.species === 'dog' ? 'Dog' : 'Cat'
+  const breedLabel = resolvedPet.physical?.breed?.trim() || ''
+  const descriptor = breedLabel ? `${breedLabel} ${speciesLabel}` : speciesLabel
+  const title = `Adopt ${resolvedPet.name} — ${descriptor} | A Dream of Home Rescue`
+  const rawBio = stripText(
+    resolvedPet.descriptions?.primary ||
+      resolvedPet.descriptions?.fun ||
+      resolvedPet.descriptions?.spotlight ||
+      resolvedPet.descriptions?.behavioral ||
+      '',
+  )
+  const fallbackDesc = `Meet ${resolvedPet.name}, an adoptable ${descriptor.toLowerCase()} at A Dream of Home Rescue in Pasadena & Southern California.`
+  const description = rawBio
+    ? `${resolvedPet.name}: ${rawBio.slice(0, 145)}${rawBio.length > 145 ? '…' : ''}`
+    : fallbackDesc
+  const primaryPhoto =
+    resolvedPet.photos?.find((p) => p.isPrimary)?.url || resolvedPet.photos?.[0]?.url || ''
+  const imageUrl = resolvePublicPhotoUrl(primaryPhoto)
+  const canonicalPath = `/adopt/${slugOrId}`
+  const canonicalUrl = buildCanonicalUrl(canonicalPath)
+
+  applySeoMeta({
+    title,
+    description,
+    canonicalPath,
+    ogType: 'profile',
+    ogImage: imageUrl,
+  })
+
+  setStructuredData('pet-detail', {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'BreadcrumbList',
+        itemListElement: [
+          { '@type': 'ListItem', position: 1, name: 'Home', item: `${SITE_ORIGIN}/` },
+          { '@type': 'ListItem', position: 2, name: 'Adopt', item: `${SITE_ORIGIN}/adopt` },
+          { '@type': 'ListItem', position: 3, name: resolvedPet.name, item: canonicalUrl },
+        ],
+      },
+      {
+        '@type': 'ProfilePage',
+        mainEntity: {
+          '@type': 'Thing',
+          name: resolvedPet.name,
+          description,
+          image: imageUrl,
+          url: canonicalUrl,
+        },
+      },
+    ],
+  })
+}
+
 const loadPetDetail = async () => {
   const targetId = petId.value
   const requestToken = ++activeLoadToken
@@ -29,6 +108,7 @@ const loadPetDetail = async () => {
   if (!targetId) {
     pet.value = null
     isLoading.value = false
+    syncPetSeo(null, true)
     return
   }
 
@@ -37,6 +117,7 @@ const loadPetDetail = async () => {
     const resolved = await store.fetchPetDetail(targetId)
     if (requestToken !== activeLoadToken) return
     pet.value = resolved
+    syncPetSeo(resolved, !resolved)
   } catch (err: unknown) {
     if (requestToken !== activeLoadToken) return
     pet.value = null
@@ -56,12 +137,16 @@ watch(
   },
   { immediate: true },
 )
+
+onUnmounted(() => {
+  removeStructuredData('pet-detail')
+})
 </script>
 
 <template>
   <div class="adopt">
     <div class="content-wrapper">
-      <main aria-live="polite">
+      <div aria-live="polite">
         <AdoptDetailSkeleton v-if="isLoading" />
 
         <div v-else-if="loadError" class="empty-state error-state" role="alert">
@@ -124,7 +209,7 @@ watch(
             </button>
           </div>
         </div>
-      </main>
+      </div>
     </div>
   </div>
 </template>

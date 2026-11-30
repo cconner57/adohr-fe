@@ -1,0 +1,9 @@
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /v1/
+Disallow: /medical-records
+Disallow: /pets/
+Disallow: /pet-adoption/
+
+Sitemap: https://adohr.org/sitemap.xml

@@ -89,7 +89,7 @@ const getOneTimeDonationUrl = (): string => {
 </script>
 
 <template>
-  <main class="donate">
+  <div class="donate">
     <section class="hero">
       <div class="content-wrapper" v-scroll-reveal>
         <p class="eyebrow">Every gift opens a door</p>
@@ -240,7 +240,7 @@ const getOneTimeDonationUrl = (): string => {
     </section>
 
     <Footer />
-  </main>
+  </div>
 </template>
 
 <style scoped src="./Donate.css"></style>

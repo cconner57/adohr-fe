@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { storeToRefs } from 'pinia'
-import { onMounted, ref } from 'vue'
+import { onMounted, onUnmounted, ref, watch } from 'vue'
 
 import Footer from '@/components/common/footer/Footer.vue'
 import ImagePlaceholder from '@/components/common/ui/ImagePlaceholder.vue'
+import { removeStructuredData, setStructuredData } from '@/composables/useSeoMeta'
+import { SITE_NAME, SITE_ORIGIN } from '@/constants/seo'
 import { useNewsStore } from '@/stores/news'
 import { formatDate } from '@/utils/date'
 
@@ -11,13 +13,48 @@ const newsStore = useNewsStore()
 const { sortedItems, isLoading, error } = storeToRefs(newsStore)
 const failedImages = ref<Set<string | number>>(new Set())
 
+watch(
+  sortedItems,
+  (items) => {
+    if (!items || items.length === 0) {
+      removeStructuredData('news-articles')
+      return
+    }
+    setStructuredData('news-articles', {
+      '@context': 'https://schema.org',
+      '@type': 'ItemList',
+      itemListElement: items.map((item, idx) => ({
+        '@type': 'ListItem',
+        position: idx + 1,
+        item: {
+          '@type': 'NewsArticle',
+          headline: item.title,
+          description: item.excerpt || item.body,
+          datePublished: item.publishedAt,
+          image: item.imageUrl || undefined,
+          publisher: {
+            '@type': 'Organization',
+            name: SITE_NAME,
+            url: SITE_ORIGIN,
+          },
+        },
+      })),
+    })
+  },
+  { immediate: true },
+)
+
 onMounted(() => {
   newsStore.fetchNews()
+})
+
+onUnmounted(() => {
+  removeStructuredData('news-articles')
 })
 </script>
 
 <template>
-  <main class="news-page">
+  <div class="news-page">
     <section class="hero">
       <div class="content-wrapper">
         <p class="eyebrow">Dispatches from the rescue</p>
@@ -65,7 +102,7 @@ onMounted(() => {
             <img
               v-if="item.imageUrl && !failedImages.has(item.id)"
               :src="item.imageUrl"
-              alt=""
+              :alt="item.title"
               loading="lazy"
               @error="failedImages.add(item.id)"
             />
@@ -85,7 +122,7 @@ onMounted(() => {
     </section>
 
     <Footer />
-  </main>
+  </div>
 </template>
 
 <style scoped lang="css">

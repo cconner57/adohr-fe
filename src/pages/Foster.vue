@@ -288,7 +288,7 @@ const getInputType = (type: string) => {
 </script>
 
 <template>
-  <main class="foster-page">
+  <div class="foster-page">
     <section class="page-shell">
       <div v-if="!state.isSubmitted" class="form-container">
         <form
@@ -440,7 +440,7 @@ const getInputType = (type: string) => {
     </section>
 
     <Footer borderTopColor="white" />
-  </main>
+  </div>
 </template>
 
 <style scoped src="./Foster.css"></style>

@@ -1,11 +1,7 @@
 <script setup lang="ts">
 import { onMounted, ref } from 'vue'
-import { useRouter } from 'vue-router'
 
-import { goToAdopt } from '../../../utils/navigate.ts'
 import Button from '../../common/ui/Button.vue'
-
-const router = useRouter()
 
 const isDogLoaded = ref(false)
 const isCatLoaded = ref(false)
@@ -28,10 +24,6 @@ onMounted(() => {
     isCatLoaded.value = true
   }
 })
-
-function handleAdopt() {
-  goToAdopt(router)
-}
 </script>
 
 <template>
@@ -52,7 +44,7 @@ function handleAdopt() {
           homes, and match them with families ready for a lifetime companion
         </p>
         <div class="hero-actions">
-          <Button title="Meet the pets" color="blue" size="large" @click="handleAdopt" />
+          <Button title="Meet the pets" to="/adopt" color="blue" size="large" />
         </div>
       </div>
 

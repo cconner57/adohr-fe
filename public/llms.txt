@@ -1,0 +1,25 @@
+# A Dream of Home Rescue (ADOHR)
+
+> A Dream of Home Rescue, Inc. (ADOHR) is an IRS-recognized 501(c)(3) nonprofit animal rescue organization (EIN: 42-3096944) dedicated to rescuing, rehabilitating, and rehoming cats, kittens, and dogs across Pasadena and Southern California.
+
+## Core Pages
+- [Home](https://adohr.org/): Mission overview, adoption spotlight, impact metrics, and upcoming adoption events.
+- [Adoptable Pets](https://adohr.org/adopt): Full directory of adoptable cats, kittens, and dogs.
+- [Adoptable Cats & Kittens](https://adohr.org/adopt/cats): Available cats and kittens in Pasadena & Southern California.
+- [Adoptable Dogs](https://adohr.org/adopt/dogs): Available rescue dogs seeking forever homes.
+- [About ADOHR](https://adohr.org/about): Rescue story, mission, transparency commitment, adoption center hours, and FAQs.
+- [Foster Program](https://adohr.org/foster): Apply to become a foster home for cats, kittens, or dogs.
+- [Volunteer](https://adohr.org/volunteer): Join our Pasadena Cat Center and weekend adoption event volunteer team.
+- [Donate](https://adohr.org/donate): Support veterinary care, spay/neuter, vaccinations, and rescue operations.
+- [Happy Tails](https://adohr.org/happy-tails): Success stories from ADOHR adopters.
+- [Wishlist](https://adohr.org/wishlist): Essential shelter and foster care supplies.
+- [Transparency Report](https://adohr.org/transparency): Public Shelter Animals Count & Maddie's Fund annual live-release metrics.
+- [News](https://adohr.org/news): Rescue dispatches, adoption events, and community announcements.
+- [Legal & 501(c)(3) Notice](https://adohr.org/legal.html): Official nonprofit verification details.
+
+## Location & Visiting Hours
+- **Partner Adoption Center:** PetSmart Pasadena, 3347 E Foothill Blvd, Pasadena, CA 91107
+- **Cat Center Volunteer Hours:** Monday–Friday, 10:00 AM–12:00 PM and 6:00 PM–8:00 PM
+- **Weekend Adoption Events:** Saturday–Sunday, 12:00 PM–4:00 PM
+- **Mailing Address:** 3016 E Colorado Blvd, Unit 5543, Pasadena, CA 91107
+- **Contact Email:** help.adohr@gmail.com
