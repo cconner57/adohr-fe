@@ -3,7 +3,6 @@ import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
 import { PUBLIC_ORG_ID } from '@/utils/api'
-import { buildSacCsvRows } from '@/utils/transparencyCsv'
 
 import Transparency from '../Transparency.vue'
 
@@ -12,8 +11,8 @@ const mockTransparencyData = {
   orgSlug: 'adohr',
   ein: '42-3096944',
   logoUrl: 'https://example.com/logo.png',
-  year: 2025,
-  availableYears: [2026, 2025, 2024],
+  year: 2026,
+  availableYears: [2027, 2026, 2025, 2024],
   totalSaved: 480,
   adoptedThisYear: 142,
   currentlyAvailable: 18,
@@ -200,7 +199,7 @@ describe('Transparency.vue', () => {
     expect(wrapper.text()).toContain('98.2%')
     expect(wrapper.text()).toContain('99.1%')
     expect(wrapper.text()).toContain('No-Kill Standard')
-    expect(wrapper.text()).toContain('480')
+    expect(wrapper.text()).not.toContain('Total Lives Saved (All-Time)')
     expect(wrapper.text()).toContain('142')
   })
 
@@ -259,7 +258,9 @@ describe('Transparency.vue', () => {
     expect(wrapper.text()).toContain('Active Foster Homes')
     expect(wrapper.text()).toContain('180 spayed/neutered')
     expect(wrapper.text()).toContain('385 microchipped')
-    expect(wrapper.text()).toContain('2024')
+
+    const yearButtons = wrapper.findAll('button.year-btn').map((b) => b.text())
+    expect(yearButtons).toEqual(['2027', '2026'])
   })
 
   it('switches SAC age cohort view between All Ages, Adult, and Juvenile', async () => {
@@ -285,7 +286,7 @@ describe('Transparency.vue', () => {
     expect(totalRow?.text()).toContain('85')
   })
 
-  it('injects and cleans up Dataset JSON-LD structured data and builds SAC CSV', async () => {
+  it('injects and cleans up Dataset JSON-LD structured data without export buttons', async () => {
     const wrapper = mount(Transparency, {
       global: {
         stubs: {
@@ -299,9 +300,8 @@ describe('Transparency.vue', () => {
     const ldScript = document.head.querySelector('script[data-seo-ld="transparency-dataset"]')
     expect(ldScript?.textContent).toContain('"@type":"Dataset"')
     expect(ldScript?.textContent).toContain('42-3096944')
-
-    const csv = buildSacCsvRows(mockTransparencyData, 'adult')
-    expect(csv).toContain('"C. Live Outcomes","Adoptions","adult","8","35","0","43"')
+    expect(wrapper.text()).not.toContain('Download SAC CSV')
+    expect(wrapper.text()).not.toContain('Print Report')
 
     wrapper.unmount()
     expect(document.head.querySelector('script[data-seo-ld="transparency-dataset"]')).toBeNull()

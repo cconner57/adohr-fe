@@ -7,7 +7,7 @@ import Spinner from '@/components/common/ui/Spinner.vue'
 import { removeStructuredData, setStructuredData } from '@/composables/useSeoMeta'
 import { buildCanonicalUrl, SITE_ORIGIN } from '@/constants/seo'
 import { useTransparencyStore } from '@/stores/transparency'
-import { buildSacCsvRows, buildSacSections, type TSACCohortKey } from '@/utils/transparencyCsv'
+import { buildSacSections, type TSACCohortKey } from '@/utils/transparencyCsv'
 
 const transparencyStore = useTransparencyStore()
 const { stats, selectedYear, isLoading, error, availableYears, liveReleaseRate, isNoKill, maddiesFundSaveRate } =
@@ -45,26 +45,6 @@ const barHeight = (count: number): string => {
 const handleYearSelect = (year: number) => {
   if (year === selectedYear.value) return
   transparencyStore.fetchTransparency(year)
-}
-
-const handleDownloadCsv = () => {
-  if (!stats.value || typeof document === 'undefined') return
-  const csvContent = buildSacCsvRows(stats.value, selectedCohort.value)
-  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
-  const url = URL.createObjectURL(blob)
-  const link = document.createElement('a')
-  link.href = url
-  link.download = `adohr-sac-transparency-${stats.value.year}-${selectedCohort.value}.csv`
-  document.body.appendChild(link)
-  link.click()
-  document.body.removeChild(link)
-  URL.revokeObjectURL(url)
-}
-
-const handlePrintReport = () => {
-  if (typeof window !== 'undefined') {
-    window.print()
-  }
 }
 
 watch(
@@ -167,12 +147,6 @@ onUnmounted(() => {
           </article>
 
           <article class="kpi-card">
-            <span class="kpi-label">Total Lives Saved (All-Time)</span>
-            <span class="kpi-value">{{ stats.totalSaved }}</span>
-            <p class="kpi-caption">Forever adoptions finalized since inception</p>
-          </article>
-
-          <article class="kpi-card">
             <span class="kpi-label">Adoptions in {{ selectedYear }}</span>
             <span class="kpi-value">{{ stats.adoptedThisYear }}</span>
             <p class="kpi-caption">Animals matched into loving adoptive homes</p>
@@ -254,12 +228,6 @@ onUnmounted(() => {
                   {{ cohortOpt.label }}
                 </button>
               </div>
-              <button type="button" class="action-btn" @click="handleDownloadCsv">
-                Download SAC CSV
-              </button>
-              <button type="button" class="action-btn secondary" @click="handlePrintReport">
-                Print Report
-              </button>
             </div>
           </div>
 
@@ -281,10 +249,10 @@ onUnmounted(() => {
                   </tr>
                   <tr v-for="row in section.rows" :key="row.label" :class="row.rowClass">
                     <td class="row-label">{{ row.label }}</td>
-                    <td>{{ row.canine }}</td>
-                    <td>{{ row.feline }}</td>
-                    <td>{{ row.other }}</td>
-                    <td class="cell-total">{{ row.total }}</td>
+                    <td data-label="Canine">{{ row.canine }}</td>
+                    <td data-label="Feline">{{ row.feline }}</td>
+                    <td data-label="Other">{{ row.other }}</td>
+                    <td class="cell-total" data-label="Total">{{ row.total }}</td>
                   </tr>
                 </template>
               </tbody>

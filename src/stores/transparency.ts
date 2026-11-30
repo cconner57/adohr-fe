@@ -4,18 +4,25 @@ import { computed, ref } from 'vue'
 import { API_ENDPOINTS } from '@/constants/api'
 import type { ITransparencyStats } from '@/models/transparency'
 
+const MIN_REPORTING_YEAR = 2026
+
 export const useTransparencyStore = defineStore('transparency', () => {
   const stats = ref<ITransparencyStats | null>(null)
-  const selectedYear = ref<number>(new Date().getFullYear())
+  const selectedYear = ref<number>(Math.max(MIN_REPORTING_YEAR, new Date().getFullYear()))
   const isLoading = ref<boolean>(false)
   const error = ref<string | null>(null)
 
   const availableYears = computed(() => {
-    if (stats.value?.availableYears?.length) {
-      return stats.value.availableYears
+    const current = Math.max(MIN_REPORTING_YEAR, new Date().getFullYear())
+    const fromStats = (stats.value?.availableYears ?? []).filter((y) => y >= MIN_REPORTING_YEAR)
+    if (fromStats.length > 0) {
+      return fromStats
     }
-    const current = new Date().getFullYear()
-    return [current, current - 1, current - 2]
+    const years: number[] = []
+    for (let yr = current; yr >= MIN_REPORTING_YEAR; yr -= 1) {
+      years.push(yr)
+    }
+    return years
   })
 
   const liveReleaseRate = computed(() => {
