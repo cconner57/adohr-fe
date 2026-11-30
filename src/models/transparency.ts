@@ -22,6 +22,7 @@ export interface ISACOutcomeBreakdown {
   totalLiveOutcomes: ISACCohort
   diedInCare: ISACCohort
   lostInCare?: ISACCohort
+  otherOutcomes?: ISACCohort
   ownerIntendedEuthanasia: ISACCohort
   shelterEuthanasia: ISACCohort
   totalOtherOutcomes: ISACCohort
@@ -71,9 +72,13 @@ export interface ITransparencyStats {
   ein?: string
   logoUrl: string
   year: number
+  availableYears?: number[]
   totalSaved: number
   adoptedThisYear: number
   currentlyAvailable: number
+  activeFosterHomes?: number
+  spayedOrNeuteredCount?: number
+  microchippedCount?: number
   avgLengthOfStay: number
   saveRate: number
   liveReleaseRate?: number
@@ -83,4 +88,5 @@ export interface ITransparencyStats {
   monthlyAdoptions: IMonthlyAdoption[]
   sacMatrix?: ISACReport
   methodology?: ITransparencyMethodology
+  lastUpdatedAt?: string
 }

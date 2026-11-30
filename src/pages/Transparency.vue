@@ -1,30 +1,107 @@
 <script setup lang="ts">
 import { storeToRefs } from 'pinia'
-import { computed, onMounted } from 'vue'
+import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 
 import Footer from '@/components/common/footer/Footer.vue'
 import Spinner from '@/components/common/ui/Spinner.vue'
+import { removeStructuredData, setStructuredData } from '@/composables/useSeoMeta'
+import { buildCanonicalUrl, SITE_ORIGIN } from '@/constants/seo'
 import { useTransparencyStore } from '@/stores/transparency'
+import { buildSacCsvRows, buildSacSections, type TSACCohortKey } from '@/utils/transparencyCsv'
 
 const transparencyStore = useTransparencyStore()
 const { stats, selectedYear, isLoading, error, availableYears, liveReleaseRate, isNoKill, maddiesFundSaveRate } =
   storeToRefs(transparencyStore)
 
-const sac = computed(() => stats.value?.sacMatrix ?? null)
+const selectedCohort = ref<TSACCohortKey>('total')
+
+const sacSections = computed(() => buildSacSections(stats.value, selectedCohort.value))
 const methodology = computed(() => stats.value?.methodology ?? null)
+
+const maxMonthlyAdoptions = computed(() => {
+  const counts = (stats.value?.monthlyAdoptions ?? []).map((m) => m.count)
+  return Math.max(1, ...counts)
+})
+
+const formattedAvgLos = computed(() => {
+  const val = stats.value?.avgLengthOfStay ?? 0
+  return val > 0 ? `${val.toFixed(1)} days` : '—'
+})
+
+const formattedLastUpdated = computed(() => {
+  const raw = stats.value?.lastUpdatedAt
+  if (!raw) return ''
+  const dt = new Date(raw)
+  if (Number.isNaN(dt.getTime())) return ''
+  return dt.toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' })
+})
+
+const barHeight = (count: number): string => {
+  if (count <= 0) return '4%'
+  const pct = Math.round((count / maxMonthlyAdoptions.value) * 100)
+  return `${Math.min(100, Math.max(10, pct))}%`
+}
 
 const handleYearSelect = (year: number) => {
   if (year === selectedYear.value) return
   transparencyStore.fetchTransparency(year)
 }
 
+const handleDownloadCsv = () => {
+  if (!stats.value || typeof document === 'undefined') return
+  const csvContent = buildSacCsvRows(stats.value, selectedCohort.value)
+  const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' })
+  const url = URL.createObjectURL(blob)
+  const link = document.createElement('a')
+  link.href = url
+  link.download = `adohr-sac-transparency-${stats.value.year}-${selectedCohort.value}.csv`
+  document.body.appendChild(link)
+  link.click()
+  document.body.removeChild(link)
+  URL.revokeObjectURL(url)
+}
+
+const handlePrintReport = () => {
+  if (typeof window !== 'undefined') {
+    window.print()
+  }
+}
+
+watch(
+  stats,
+  (current) => {
+    if (!current) return
+    setStructuredData('transparency-dataset', {
+      '@context': 'https://schema.org',
+      '@type': 'Dataset',
+      name: `${current.orgName || 'A Dream of Home Rescue'} ${current.year} Shelter Animals Count (SAC) Transparency Report`,
+      description: `Verified ${current.year} Shelter Animals Count (SAC) intake/outcome matrix, Asilomar live release rate (${liveReleaseRate.value}%), and Maddie's Fund save rate (${maddiesFundSaveRate.value}%).`,
+      url: buildCanonicalUrl('/transparency'),
+      isAccessibleForFree: true,
+      creator: {
+        '@type': 'NGO',
+        name: current.orgName || 'A Dream of Home Rescue',
+        url: SITE_ORIGIN,
+        taxID: current.ein || '42-3096944',
+      },
+      temporalCoverage: `${current.year}-01-01/${current.year}-12-31`,
+      dateModified: current.lastUpdatedAt || new Date().toISOString(),
+    })
+  },
+  { immediate: true },
+)
+
 onMounted(() => {
   transparencyStore.fetchTransparency()
+})
+
+onUnmounted(() => {
+  removeStructuredData('transparency-dataset')
 })
 </script>
 
 <template>
-  <main class="transparency-page">
+  <div class="transparency-page">
     <header class="transparency-hero">
       <div class="content-wrapper">
         <p class="hero-eyebrow">Open Shelter Telemetry · Public Accountability</p>
@@ -33,24 +110,29 @@ onMounted(() => {
           Certified statistics adhering to Maddie's Fund transparency benchmarks and the Shelter Animals Count (SAC) Core Data Matrix
         </p>
 
-        <div class="year-selector" role="group" aria-label="Select reporting year">
-          <span class="year-label">Reporting Year:</span>
-          <button
-            v-for="yr in availableYears"
-            :key="yr"
-            type="button"
-            class="year-btn"
-            :class="{ active: yr === selectedYear }"
-            :aria-pressed="yr === selectedYear"
-            @click="handleYearSelect(yr)"
-          >
-            {{ yr }}
-          </button>
+        <div class="hero-controls">
+          <div class="year-selector" role="group" aria-label="Select reporting year">
+            <span class="year-label">Reporting Year:</span>
+            <button
+              v-for="yr in availableYears"
+              :key="yr"
+              type="button"
+              class="year-btn"
+              :class="{ active: yr === selectedYear }"
+              :aria-pressed="yr === selectedYear"
+              @click="handleYearSelect(yr)"
+            >
+              {{ yr }}
+            </button>
+          </div>
+          <p v-if="formattedLastUpdated" class="last-updated-note">
+            Live database sync · Updated {{ formattedLastUpdated }}
+          </p>
         </div>
       </div>
     </header>
 
-    <div class="content-wrapper main-body">
+    <main class="content-wrapper main-body">
       <div v-if="isLoading" class="loading-state" aria-live="polite">
         <Spinner />
         <p>Loading certified transparency report for {{ selectedYear }}...</p>
@@ -97,9 +179,21 @@ onMounted(() => {
           </article>
 
           <article class="kpi-card">
-            <span class="kpi-label">Currently in Foster Care</span>
+            <span class="kpi-label">Available for Adoption</span>
             <span class="kpi-value">{{ stats.currentlyAvailable }}</span>
-            <p class="kpi-caption">Pets actively thriving in foster placement</p>
+            <p class="kpi-caption">Pets currently cared for in foster homes awaiting adoption</p>
+          </article>
+
+          <article class="kpi-card">
+            <span class="kpi-label">Avg Length of Stay</span>
+            <span class="kpi-value">{{ formattedAvgLos }}</span>
+            <p class="kpi-caption">Average days from shelter intake to adoption in {{ selectedYear }}</p>
+          </article>
+
+          <article class="kpi-card">
+            <span class="kpi-label">Active Foster Homes</span>
+            <span class="kpi-value">{{ stats.activeFosterHomes ?? 0 }}</span>
+            <p class="kpi-caption">Approved foster households supporting our home-based network</p>
           </article>
 
           <article class="kpi-card">
@@ -135,12 +229,37 @@ onMounted(() => {
 
         <!-- Shelter Animals Count (SAC) Core Data Matrix -->
         <section class="sac-section" aria-labelledby="sac-table-heading">
-          <div class="section-header">
+          <div class="section-header sac-header-row">
             <div>
               <h2 id="sac-table-heading" class="section-title">Shelter Animals Count (SAC) Core Data Matrix</h2>
               <p class="section-subtitle">
                 Official standardized telemetry for animal admissions, live releases, and shelter mortality for {{ selectedYear }}
               </p>
+            </div>
+            <div class="sac-toolbar">
+              <div class="cohort-toggle" role="group" aria-label="Age cohort view">
+                <button
+                  v-for="cohortOpt in ([
+                    { key: 'total', label: 'All Ages' },
+                    { key: 'adult', label: 'Adult' },
+                    { key: 'juvenile', label: 'Juvenile' },
+                  ] as const)"
+                  :key="cohortOpt.key"
+                  type="button"
+                  class="cohort-btn"
+                  :class="{ active: selectedCohort === cohortOpt.key }"
+                  :aria-pressed="selectedCohort === cohortOpt.key"
+                  @click="selectedCohort = cohortOpt.key"
+                >
+                  {{ cohortOpt.label }}
+                </button>
+              </div>
+              <button type="button" class="action-btn" @click="handleDownloadCsv">
+                Download SAC CSV
+              </button>
+              <button type="button" class="action-btn secondary" @click="handlePrintReport">
+                Print Report
+              </button>
             </div>
           </div>
 
@@ -156,112 +275,18 @@ onMounted(() => {
                 </tr>
               </thead>
               <tbody>
-                <tr class="group-header">
-                  <td colspan="5">A. Beginning Animal Census (Jan 1)</td>
-                </tr>
-                <tr>
-                  <td class="row-label">Beginning Count</td>
-                  <td>{{ sac?.canine.beginningCount.total ?? 0 }}</td>
-                  <td>{{ sac?.feline.beginningCount.total ?? 0 }}</td>
-                  <td>{{ sac?.other.beginningCount.total ?? 0 }}</td>
-                  <td class="cell-total">{{ sac?.total.beginningCount.total ?? 0 }}</td>
-                </tr>
-
-                <tr class="group-header">
-                  <td colspan="5">B. Live Intakes &amp; Admissions</td>
-                </tr>
-                <tr>
-                  <td class="row-label">Stray / At-Large</td>
-                  <td>{{ sac?.canine.intakes.stray.total ?? 0 }}</td>
-                  <td>{{ sac?.feline.intakes.stray.total ?? 0 }}</td>
-                  <td>{{ sac?.other.intakes.stray.total ?? 0 }}</td>
-                  <td class="cell-total">{{ sac?.total.intakes.stray.total ?? 0 }}</td>
-                </tr>
-                <tr>
-                  <td class="row-label">Relinquished by Owner</td>
-                  <td>{{ sac?.canine.intakes.relinquishedByOwner.total ?? 0 }}</td>
-                  <td>{{ sac?.feline.intakes.relinquishedByOwner.total ?? 0 }}</td>
-                  <td>{{ sac?.other.intakes.relinquishedByOwner.total ?? 0 }}</td>
-                  <td class="cell-total">{{ sac?.total.intakes.relinquishedByOwner.total ?? 0 }}</td>
-                </tr>
-                <tr>
-                  <td class="row-label">Transferred In from Agency</td>
-                  <td>{{ sac?.canine.intakes.transferredIn.total ?? 0 }}</td>
-                  <td>{{ sac?.feline.intakes.transferredIn.total ?? 0 }}</td>
-                  <td>{{ sac?.other.intakes.transferredIn.total ?? 0 }}</td>
-                  <td class="cell-total">{{ sac?.total.intakes.transferredIn.total ?? 0 }}</td>
-                </tr>
-                <tr>
-                  <td class="row-label">Other Live Intakes</td>
-                  <td>{{ sac?.canine.intakes.otherLiveIntake.total ?? 0 }}</td>
-                  <td>{{ sac?.feline.intakes.otherLiveIntake.total ?? 0 }}</td>
-                  <td>{{ sac?.other.intakes.otherLiveIntake.total ?? 0 }}</td>
-                  <td class="cell-total">{{ sac?.total.intakes.otherLiveIntake.total ?? 0 }}</td>
-                </tr>
-                <tr class="subtotal-row">
-                  <td class="row-label">Total Live Intakes</td>
-                  <td>{{ sac?.canine.intakes.total.total ?? 0 }}</td>
-                  <td>{{ sac?.feline.intakes.total.total ?? 0 }}</td>
-                  <td>{{ sac?.other.intakes.total.total ?? 0 }}</td>
-                  <td class="cell-total">{{ sac?.total.intakes.total.total ?? 0 }}</td>
-                </tr>
-
-                <tr class="group-header">
-                  <td colspan="5">C. Live Outcomes</td>
-                </tr>
-                <tr>
-                  <td class="row-label">Adoptions</td>
-                  <td>{{ sac?.canine.outcomes.adoption.total ?? 0 }}</td>
-                  <td>{{ sac?.feline.outcomes.adoption.total ?? 0 }}</td>
-                  <td>{{ sac?.other.outcomes.adoption.total ?? 0 }}</td>
-                  <td class="cell-total">{{ sac?.total.outcomes.adoption.total ?? stats.adoptedThisYear }}</td>
-                </tr>
-                <tr>
-                  <td class="row-label">Returned to Owner</td>
-                  <td>{{ sac?.canine.outcomes.returnedToOwner.total ?? 0 }}</td>
-                  <td>{{ sac?.feline.outcomes.returnedToOwner.total ?? 0 }}</td>
-                  <td>{{ sac?.other.outcomes.returnedToOwner.total ?? 0 }}</td>
-                  <td class="cell-total">{{ sac?.total.outcomes.returnedToOwner.total ?? 0 }}</td>
-                </tr>
-                <tr>
-                  <td class="row-label">Transferred Out</td>
-                  <td>{{ sac?.canine.outcomes.transferredOut.total ?? 0 }}</td>
-                  <td>{{ sac?.feline.outcomes.transferredOut.total ?? 0 }}</td>
-                  <td>{{ sac?.other.outcomes.transferredOut.total ?? 0 }}</td>
-                  <td class="cell-total">{{ sac?.total.outcomes.transferredOut.total ?? 0 }}</td>
-                </tr>
-                <tr class="subtotal-row">
-                  <td class="row-label">Total Live Outcomes</td>
-                  <td>{{ sac?.canine.outcomes.totalLiveOutcomes.total ?? 0 }}</td>
-                  <td>{{ sac?.feline.outcomes.totalLiveOutcomes.total ?? 0 }}</td>
-                  <td>{{ sac?.other.outcomes.totalLiveOutcomes.total ?? 0 }}</td>
-                  <td class="cell-total">{{ sac?.total.outcomes.totalLiveOutcomes.total ?? stats.adoptedThisYear }}</td>
-                </tr>
-
-                <tr class="group-header">
-                  <td colspan="5">D. Other Outcomes &amp; Euthanasia</td>
-                </tr>
-                <tr>
-                  <td class="row-label">Died in Care</td>
-                  <td>{{ sac?.canine.outcomes.diedInCare.total ?? 0 }}</td>
-                  <td>{{ sac?.feline.outcomes.diedInCare.total ?? 0 }}</td>
-                  <td>{{ sac?.other.outcomes.diedInCare.total ?? 0 }}</td>
-                  <td class="cell-total">{{ sac?.total.outcomes.diedInCare.total ?? 0 }}</td>
-                </tr>
-                <tr>
-                  <td class="row-label">Shelter Euthanasia</td>
-                  <td>{{ sac?.canine.outcomes.shelterEuthanasia.total ?? 0 }}</td>
-                  <td>{{ sac?.feline.outcomes.shelterEuthanasia.total ?? 0 }}</td>
-                  <td>{{ sac?.other.outcomes.shelterEuthanasia.total ?? 0 }}</td>
-                  <td class="cell-total">{{ sac?.total.outcomes.shelterEuthanasia.total ?? 0 }}</td>
-                </tr>
-                <tr class="total-row">
-                  <td class="row-label">Ending Animal Census (Dec 31)</td>
-                  <td>{{ sac?.canine.endingCount.total ?? 0 }}</td>
-                  <td>{{ sac?.feline.endingCount.total ?? 0 }}</td>
-                  <td>{{ sac?.other.endingCount.total ?? 0 }}</td>
-                  <td class="cell-total">{{ sac?.total.endingCount.total ?? stats.currentlyAvailable }}</td>
-                </tr>
+                <template v-for="section in sacSections" :key="section.title">
+                  <tr class="group-header">
+                    <td colspan="5">{{ section.title }}</td>
+                  </tr>
+                  <tr v-for="row in section.rows" :key="row.label" :class="row.rowClass">
+                    <td class="row-label">{{ row.label }}</td>
+                    <td>{{ row.canine }}</td>
+                    <td>{{ row.feline }}</td>
+                    <td>{{ row.other }}</td>
+                    <td class="cell-total">{{ row.total }}</td>
+                  </tr>
+                </template>
               </tbody>
             </table>
           </div>
@@ -271,13 +296,21 @@ onMounted(() => {
         <section class="breakdown-grid">
           <article class="breakdown-card">
             <h3>Species Distribution</h3>
-            <p class="breakdown-caption">All-time admissions by animal species</p>
+            <p class="breakdown-caption">All-time intakes by animal species</p>
             <ul class="species-list">
               <li v-for="sp in stats.speciesBreakdown" :key="sp.species" class="species-item">
                 <span class="species-name">{{ sp.species }}</span>
                 <span class="species-count">{{ sp.count }}</span>
               </li>
             </ul>
+            <p
+              v-if="(stats.spayedOrNeuteredCount ?? 0) > 0 || (stats.microchippedCount ?? 0) > 0"
+              class="medical-care-summary"
+            >
+              <strong>Medical Readiness:</strong>
+              {{ stats.spayedOrNeuteredCount ?? 0 }} spayed/neutered &bull;
+              {{ stats.microchippedCount ?? 0 }} microchipped
+            </p>
           </article>
 
           <article class="breakdown-card">
@@ -290,7 +323,7 @@ onMounted(() => {
                   <div
                     class="bar-fill"
                     :style="{
-                      height: `${Math.min(100, Math.max(8, m.count * 8))}%`
+                      height: barHeight(m.count)
                     }"
                   ></div>
                 </div>
@@ -315,10 +348,10 @@ onMounted(() => {
           </div>
         </section>
       </template>
-    </div>
+    </main>
 
     <Footer borderTopColor="white" />
-  </main>
+  </div>
 </template>
 
 <style scoped src="./Transparency.css"></style>

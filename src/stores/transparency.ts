@@ -11,6 +11,9 @@ export const useTransparencyStore = defineStore('transparency', () => {
   const error = ref<string | null>(null)
 
   const availableYears = computed(() => {
+    if (stats.value?.availableYears?.length) {
+      return stats.value.availableYears
+    }
     const current = new Date().getFullYear()
     return [current, current - 1, current - 2]
   })
@@ -44,9 +47,11 @@ export const useTransparencyStore = defineStore('transparency', () => {
       if (!res.ok) {
         throw new Error(`Failed to load transparency report (HTTP ${res.status})`)
       }
-      const data: ITransparencyStats = await res.json()
+      const rawPayload: { data?: ITransparencyStats } & Partial<ITransparencyStats> =
+        await res.json()
+      const data = (rawPayload.data ?? rawPayload) as ITransparencyStats
       stats.value = data
-      selectedYear.value = targetYear
+      selectedYear.value = data.year || targetYear
     } catch (err) {
       error.value = err instanceof Error ? err.message : 'Unable to load transparency data'
     } finally {

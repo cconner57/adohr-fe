@@ -2,6 +2,9 @@ import { flushPromises, mount } from '@vue/test-utils'
 import { createPinia, setActivePinia } from 'pinia'
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 
+import { PUBLIC_ORG_ID } from '@/utils/api'
+import { buildSacCsvRows } from '@/utils/transparencyCsv'
+
 import Transparency from '../Transparency.vue'
 
 const mockTransparencyData = {
@@ -10,14 +13,19 @@ const mockTransparencyData = {
   ein: '42-3096944',
   logoUrl: 'https://example.com/logo.png',
   year: 2025,
+  availableYears: [2026, 2025, 2024],
   totalSaved: 480,
   adoptedThisYear: 142,
   currentlyAvailable: 18,
+  activeFosterHomes: 5,
+  spayedOrNeuteredCount: 180,
+  microchippedCount: 385,
   avgLengthOfStay: 14.5,
   saveRate: 98.2,
   liveReleaseRate: 98.2,
   maddiesFundSaveRate: 99.1,
   volunteerHoursThisYear: 1250.5,
+  lastUpdatedAt: '2026-04-20T12:00:00Z',
   speciesBreakdown: [
     { species: 'Cat', count: 420 },
     { species: 'Dog', count: 60 },
@@ -155,9 +163,10 @@ const mockTransparencyData = {
 describe('Transparency.vue', () => {
   beforeEach(() => {
     setActivePinia(createPinia())
+    document.head.innerHTML = ''
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue({
       ok: true,
-      json: () => Promise.resolve(mockTransparencyData),
+      json: () => Promise.resolve({ data: mockTransparencyData }),
     }))
   })
 
@@ -226,7 +235,75 @@ describe('Transparency.vue', () => {
     expect(wrapper.text()).toContain('B. Live Intakes & Admissions')
     expect(wrapper.text()).toContain('C. Live Outcomes')
     expect(wrapper.text()).toContain('D. Other Outcomes & Euthanasia')
+    expect(wrapper.text()).toContain('Returned to Field')
+    expect(wrapper.text()).toContain('Owner-Intended Euthanasia')
     expect(wrapper.text()).toContain('Ending Animal Census')
     expect(wrapper.text()).toContain('42-3096944')
+  })
+
+  it('unwraps backend data envelope, renders new KPIs, and uses PUBLIC_ORG_ID', async () => {
+    const fetchMock = vi.mocked(fetch)
+    const wrapper = mount(Transparency, {
+      global: {
+        stubs: {
+          Footer: true,
+          Spinner: true,
+        },
+      },
+    })
+    await flushPromises()
+
+    expect(fetchMock).toHaveBeenCalledWith(expect.stringContaining(`orgId=${PUBLIC_ORG_ID}`))
+    expect(wrapper.text()).toContain('Available for Adoption')
+    expect(wrapper.text()).toContain('14.5 days')
+    expect(wrapper.text()).toContain('Active Foster Homes')
+    expect(wrapper.text()).toContain('180 spayed/neutered')
+    expect(wrapper.text()).toContain('385 microchipped')
+    expect(wrapper.text()).toContain('2024')
+  })
+
+  it('switches SAC age cohort view between All Ages, Adult, and Juvenile', async () => {
+    const wrapper = mount(Transparency, {
+      global: {
+        stubs: {
+          Footer: true,
+          Spinner: true,
+        },
+      },
+    })
+    await flushPromises()
+
+    const totalRow = wrapper.findAll('tbody tr').find((tr) => tr.text().includes('Adoptions'))
+    expect(totalRow?.text()).toContain('128')
+
+    const adultBtn = wrapper.findAll('button.cohort-btn').find((b) => b.text() === 'Adult')
+    await adultBtn?.trigger('click')
+    expect(totalRow?.text()).toContain('43')
+
+    const juvenileBtn = wrapper.findAll('button.cohort-btn').find((b) => b.text() === 'Juvenile')
+    await juvenileBtn?.trigger('click')
+    expect(totalRow?.text()).toContain('85')
+  })
+
+  it('injects and cleans up Dataset JSON-LD structured data and builds SAC CSV', async () => {
+    const wrapper = mount(Transparency, {
+      global: {
+        stubs: {
+          Footer: true,
+          Spinner: true,
+        },
+      },
+    })
+    await flushPromises()
+
+    const ldScript = document.head.querySelector('script[data-seo-ld="transparency-dataset"]')
+    expect(ldScript?.textContent).toContain('"@type":"Dataset"')
+    expect(ldScript?.textContent).toContain('42-3096944')
+
+    const csv = buildSacCsvRows(mockTransparencyData, 'adult')
+    expect(csv).toContain('"C. Live Outcomes","Adoptions","adult","8","35","0","43"')
+
+    wrapper.unmount()
+    expect(document.head.querySelector('script[data-seo-ld="transparency-dataset"]')).toBeNull()
   })
 })

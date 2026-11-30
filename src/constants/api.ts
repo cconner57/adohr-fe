@@ -1,3 +1,5 @@
+import { PUBLIC_ORG_ID } from '@/utils/api'
+
 export const normalizeApiBaseUrl = (value: string | undefined) => {
   return (
     value
@@ -66,6 +68,6 @@ export const API_ENDPOINTS = {
   // Public Transparency & Shelter Statistics
   TRANSPARENCY_PUBLIC: (year?: number) =>
     year
-      ? `${API_BASE_URL}/public/transparency?orgId=adohr&year=${year}`
-      : `${API_BASE_URL}/public/transparency?orgId=adohr`,
+      ? `${API_BASE_URL}/public/transparency?orgId=${PUBLIC_ORG_ID}&year=${year}`
+      : `${API_BASE_URL}/public/transparency?orgId=${PUBLIC_ORG_ID}`,
 }
