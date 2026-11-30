@@ -5,13 +5,13 @@ import { computed, onMounted } from 'vue'
 import { usePetStore } from '@/stores/pets'
 
 const currentYear = new Date().getFullYear()
-const previousYear = currentYear - 1
+// const previousYear = currentYear - 1
 
 const petStore = usePetStore()
 const { adoptedCounts, countsLoaded } = storeToRefs(petStore)
 
 const countCurrent = computed(() => adoptedCounts.value[currentYear] ?? 0)
-const countPrevious = computed(() => adoptedCounts.value[previousYear] ?? 0)
+// const countPrevious = computed(() => adoptedCounts.value[previousYear] ?? 0)
 const isLoading = computed(() => !countsLoaded.value)
 
 const getLabel = (count: number) =>
@@ -30,6 +30,7 @@ onMounted(() => {
     </header>
 
     <div class="stat-rows">
+      <!--
       <div class="stat-row">
         <span class="stat-year">{{ previousYear }}</span>
         <div v-if="isLoading" class="stat-skeleton" aria-hidden="true">
@@ -41,6 +42,7 @@ onMounted(() => {
           <span class="stat-desc">{{ getLabel(countPrevious) }}</span>
         </template>
       </div>
+      -->
 
       <div class="stat-row stat-row--current">
         <span class="stat-year">{{ currentYear }} <em>so far</em></span>
