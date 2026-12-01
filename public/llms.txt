@@ -13,7 +13,6 @@
 - [Donate](https://adohr.org/donate): Support veterinary care, spay/neuter, vaccinations, and rescue operations.
 - [Happy Tails](https://adohr.org/happy-tails): Success stories from ADOHR adopters.
 - [Wishlist](https://adohr.org/wishlist): Essential shelter and foster care supplies.
-- [Transparency Report](https://adohr.org/transparency): Public Shelter Animals Count & Maddie's Fund annual live-release metrics.
 - [News](https://adohr.org/news): Rescue dispatches, adoption events, and community announcements.
 - [Legal & 501(c)(3) Notice](https://adohr.org/legal.html): Official nonprofit verification details.
 

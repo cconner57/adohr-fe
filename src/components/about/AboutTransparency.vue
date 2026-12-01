@@ -87,11 +87,13 @@
           All contributions directly fund animal rescue, medical treatments, foster supplies, and
           rehoming efforts across Southern California
         </p>
+        <!--
         <div class="transparency-actions">
           <RouterLink to="/transparency" class="transparency-btn">
             View Live Shelter Statistics &amp; Maddie's Fund Report &rarr;
           </RouterLink>
         </div>
+        -->
       </div>
     </div>
   </section>

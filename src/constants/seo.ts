@@ -203,14 +203,14 @@ export const STATIC_ROUTE_SEO: Record<string, IRouteSeoConfig> = {
     ogType: 'website',
     ogImage: DEFAULT_OG_IMAGE,
   },
-  '/transparency': {
-    title: 'Shelter Transparency & Annual Live-Release Report | A Dream of Home Rescue',
-    description:
-      'View A Dream of Home Rescue annual intake, adoption, live-release rate, and Maddie’s Fund shelter transparency data.',
-    canonicalPath: '/transparency',
-    ogType: 'website',
-    ogImage: SITE_LOGO_IMAGE,
-  },
+  // '/transparency': {
+  //   title: 'Shelter Transparency & Annual Live-Release Report | A Dream of Home Rescue',
+  //   description:
+  //     'View A Dream of Home Rescue annual intake, adoption, live-release rate, and Maddie’s Fund shelter transparency data.',
+  //   canonicalPath: '/transparency',
+  //   ogType: 'website',
+  //   ogImage: SITE_LOGO_IMAGE,
+  // },
   '/medical-records': {
     title: 'Pet Medical Records Lookup | A Dream of Home Rescue',
     description: 'Access verified adopter medical records and vaccination certificates from A Dream of Home Rescue.',
