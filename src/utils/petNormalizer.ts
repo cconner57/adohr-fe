@@ -212,6 +212,7 @@ export function normalizePet(raw: Record<string, unknown>): IPet {
   }
   const profileSettings = {
     ...rawProfile,
+    hideFromPublicWebsite: parseTriStateBoolean(rawProfile.hideFromPublicWebsite) === true,
     isSpotlightFeatured: parseTriStateBoolean(rawProfile.isSpotlightFeatured) === true,
     showAdditionalInformation: parseTriStateBoolean(rawProfile.showAdditionalInformation) === true,
     showMedicalHistory: parseTriStateBoolean(rawProfile.showMedicalHistory) === true,

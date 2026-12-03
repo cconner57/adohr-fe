@@ -200,6 +200,7 @@ export interface IPet {
   photos: IPhoto[]
 
   profileSettings: {
+    hideFromPublicWebsite?: boolean
     isSpotlightFeatured: boolean
     showAdditionalInformation: boolean
     showMedicalHistory: boolean

@@ -6,7 +6,7 @@ import { usePetStore } from '@/stores/pets'
 
 import { usePets } from '../usePets'
 
-const makePet = (id: string, spotlight: boolean): IPet =>
+const makePet = (id: string, spotlight: boolean, hideFromPublicWebsite = false): IPet =>
   ({
     id,
     slug: id,
@@ -17,7 +17,10 @@ const makePet = (id: string, spotlight: boolean): IPet =>
     physical: {},
     sponsored: { isSponsored: false },
     details: { status: 'available' },
-    profileSettings: { isSpotlightFeatured: spotlight },
+    profileSettings: {
+      isSpotlightFeatured: spotlight,
+      hideFromPublicWebsite,
+    },
   }) as unknown as IPet
 
 describe('usePets composable', () => {
@@ -55,5 +58,20 @@ describe('usePets composable', () => {
 
     expect(spotlightPets.value).toHaveLength(6)
     expect(spotlightPets.value.map((p) => p.id)).toEqual(['s1', 's2', 's3', 's4', 's5', 's6'])
+  })
+
+  it('excludes pets with hideFromPublicWebsite true from spotlightPets and sessionStorage cache', () => {
+    const store = usePetStore()
+    store.currentPets = [
+      makePet('visible-1', true, false),
+      makePet('hidden-1', true, true),
+    ]
+    store.lastFetched = Date.now()
+
+    const { spotlightPets } = usePets()
+
+    expect(spotlightPets.value.map((p) => p.id)).toEqual(['visible-1'])
+    const cached = JSON.parse(sessionStorage.getItem('adohr_spotlight_pets') ?? '[]') as IPet[]
+    expect(cached.map((p) => p.id)).toEqual(['visible-1'])
   })
 })

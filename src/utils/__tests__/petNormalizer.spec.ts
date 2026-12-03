@@ -217,12 +217,14 @@ describe('petNormalizer', () => {
     expect(defaulted.profileSettings.allowScheduleMeet).toBe(true)
     expect(defaulted.profileSettings.showDetailCapsules).toBe(true)
     expect(defaulted.profileSettings.isSpotlightFeatured).toBe(false)
+    expect(defaulted.profileSettings.hideFromPublicWebsite).toBe(false)
 
     const restricted = normalizePet({
       id: 'pet-snowball',
       name: 'Snowball',
       species: 'cat',
       profileSettings: {
+        hideFromPublicWebsite: true,
         isSpotlightFeatured: false,
         allowAdoptionInquiries: false,
         allowRequestInfo: false,
@@ -231,6 +233,7 @@ describe('petNormalizer', () => {
         showDetailCapsules: false,
       },
     })
+    expect(restricted.profileSettings.hideFromPublicWebsite).toBe(true)
     expect(restricted.profileSettings.allowAdoptionInquiries).toBe(false)
     expect(restricted.profileSettings.allowRequestInfo).toBe(false)
     expect(restricted.profileSettings.allowShare).toBe(false)

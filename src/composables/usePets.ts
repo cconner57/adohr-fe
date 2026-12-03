@@ -21,7 +21,10 @@ export const usePets = () => {
   const cachedPets = ref<IPet[]>(initialCache)
 
   const spotlightPets = computed(() => {
-    const featured = currentPets.value.filter((p) => p.profileSettings?.isSpotlightFeatured)
+    const featured = currentPets.value.filter(
+      (p) =>
+        p.profileSettings?.isSpotlightFeatured && p.profileSettings?.hideFromPublicWebsite !== true,
+    )
     if (lastFetched.value > 0) {
       return featured
     }
@@ -31,7 +34,10 @@ export const usePets = () => {
   watch(
     [() => currentPets.value, lastFetched],
     ([pets, fetchedAt]) => {
-      const featured = pets.filter((p) => p.profileSettings?.isSpotlightFeatured)
+      const featured = pets.filter(
+        (p) =>
+          p.profileSettings?.isSpotlightFeatured && p.profileSettings?.hideFromPublicWebsite !== true,
+      )
       if (featured.length > 0 && typeof window !== 'undefined') {
         cachedPets.value = featured
         try {

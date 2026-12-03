@@ -122,7 +122,7 @@ export const usePetStore = defineStore('pets', () => {
     const dedupedPets = new Map<string, IPet>()
     const allPets = [...currentPets.value, ...pets]
     allPets.forEach((pet: IPet) => {
-      if (pet.id) {
+      if (pet.id && pet.profileSettings?.hideFromPublicWebsite !== true) {
         dedupedPets.set(pet.id, pet)
       }
     })
@@ -179,7 +179,11 @@ export const usePetStore = defineStore('pets', () => {
 
     const json = await response.json()
     const pets = extractPetsFromApiResponse(json)
-    return pets[0] ?? null
+    const pet = pets[0] ?? null
+    if (pet?.profileSettings?.hideFromPublicWebsite === true) {
+      return null
+    }
+    return pet
   }
 
   const fetchPets = async (forceRefresh = false) => {
