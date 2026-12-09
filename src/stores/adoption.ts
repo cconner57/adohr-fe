@@ -7,7 +7,17 @@ import { API_ENDPOINTS } from '../constants/api'
 import type { FormState } from '../models/adopt-form'
 import { fetchWithRetry, getApiErrorMessage, PUBLIC_ORG_ID, withPublicOrgId } from '../utils/api'
 import { usePetStore } from './pets'
-import { getAdoptionValidationErrors } from './validation/adoptionValidation'
+import { findFirstInvalidAdoptionStep, getAdoptionValidationErrors } from './validation/adoptionValidation'
+
+const trimText = (value: string | null | undefined): string | null => {
+  if (typeof value !== 'string') return value ?? null
+  const trimmed = value.trim()
+  return trimmed.length > 0 ? trimmed : null
+}
+
+const trimRequiredText = (value: string | null | undefined): string => {
+  return typeof value === 'string' ? value.trim() : ''
+}
 
 const getInitialFormState = (): FormState => ({
   fax_number: '',
@@ -171,6 +181,7 @@ export const useAdoptionStore = defineStore('adoption', () => {
   const { submitMetric } = useMetrics()
 
   const nextStep = () => {
+    submissionError.value = null
     step.value++
     submitMetric('form_step', { form: 'adoption', step: step.value })
     persistState()
@@ -179,6 +190,7 @@ export const useAdoptionStore = defineStore('adoption', () => {
   }
 
   const prevStep = () => {
+    submissionError.value = null
     if (step.value > 0) {
       step.value--
       persistState()
@@ -203,110 +215,126 @@ export const useAdoptionStore = defineStore('adoption', () => {
     submissionError.value = null
 
     try {
+      const species = petStore.selectedPet?.species ?? 'cat'
+      const isGeneral = petStore.selectedPet?.id === 'unspecified'
+      const firstInvalidStep = isDemoMode.value
+        ? null
+        : findFirstInvalidAdoptionStep(formState, species, isGeneral)
+
+      if (firstInvalidStep) {
+        hasAttemptedSubmit.value = true
+        step.value = firstInvalidStep.uiStep
+        submissionError.value = `Please complete required fields in ${firstInvalidStep.label}: ${firstInvalidStep.errors.join(', ')}.`
+        persistState()
+        return false
+      }
+
       const resolvedPetId =
         petId ||
         (petStore.selectedPet?.id === 'unspecified' ? null : petStore.selectedPet?.id || null)
 
+      const rawPetName =
+        petStore.selectedPet?.id === 'unspecified'
+          ? trimText(formState.generalPetName)
+          : trimText(petStore.selectedPet?.petName || petStore.selectedPet?.name)
+
       const payload = {
         petId: resolvedPetId,
         secondPetId: formState.secondPetId || null,
-        petName:
-          petStore.selectedPet?.id === 'unspecified'
-            ? formState.generalPetName || null
-            : petStore.selectedPet?.petName || petStore.selectedPet?.name || null,
+        petName: rawPetName,
         secondPetName:
-          petStore.currentPets.find((p) => p.id === formState.secondPetId)?.name || null,
-        firstName: formState.firstName,
-        lastName: formState.lastName,
+          trimText(petStore.currentPets.find((p) => p.id === formState.secondPetId)?.name) || null,
+        firstName: trimRequiredText(formState.firstName),
+        lastName: trimRequiredText(formState.lastName),
         age: formState.age !== null && formState.age !== undefined ? Number(formState.age) : null,
-        spouseFirstName: formState.spouseFirstName,
-        spouseLastName: formState.spouseLastName,
+        spouseFirstName: trimText(formState.spouseFirstName),
+        spouseLastName: trimText(formState.spouseLastName),
         roommatesNames: formState.roommatesNames,
         childrenNamesAges: formState.childrenNamesAges,
-        email: formState.email,
-        address: formState.address,
-        addressLine2: formState.addressLine2,
-        city: formState.city,
-        state: formState.state,
-        zip: formState.zip,
-        phoneNumber: formState.phoneNumber,
-        cellPhoneNumber: formState.cellPhoneNumber,
-        adultMembersAgreed: formState.adultMembersAgreed,
+        email: trimText(formState.email),
+        address: trimText(formState.address),
+        addressLine2: trimText(formState.addressLine2),
+        city: trimText(formState.city),
+        state: trimText(formState.state),
+        zip: trimText(formState.zip),
+        phoneNumber: trimText(formState.phoneNumber),
+        cellPhoneNumber: trimText(formState.cellPhoneNumber),
+        adultMembersAgreed: trimText(formState.adultMembersAgreed),
 
-        homeType: formState.homeType,
-        homeOwnership: formState.homeOwnership,
-        landlordName: formState.landlordName,
-        landlordPhoneNumber: formState.landlordPhoneNumber,
-        allowPets: formState.allowPets,
-        breedRestrictionsWeightLimit: formState.breedRestrictionsWeightLimit,
-        monthlyFee: formState.monthlyFee,
-        allergies: formState.allergies,
+        homeType: trimText(formState.homeType),
+        homeOwnership: trimText(formState.homeOwnership),
+        landlordName: trimText(formState.landlordName),
+        landlordPhoneNumber: trimText(formState.landlordPhoneNumber),
+        allowPets: trimText(formState.allowPets),
+        breedRestrictionsWeightLimit: trimText(formState.breedRestrictionsWeightLimit),
+        monthlyFee: trimText(formState.monthlyFee),
+        allergies: trimText(formState.allergies),
         primaryOwner: formState.primaryOwner,
-        yearsAtAddress: formState.yearsAtAddress,
-        previousAddress: formState.previousAddress,
-        expectToMove: formState.expectToMove,
-        travelPlan: formState.travelPlan,
+        yearsAtAddress: trimText(formState.yearsAtAddress),
+        previousAddress: trimText(formState.previousAddress),
+        expectToMove: trimText(formState.expectToMove),
+        travelPlan: trimText(formState.travelPlan),
 
         catAccess:
           formState.catAccess && formState.catAccess.length > 0
             ? formState.catAccess.join(', ')
             : null,
-        catIndoorOutdoor: formState.catIndoorOutdoor,
-        catPreferenceBreed: formState.catPreferenceBreed,
-        catPreferencePhysical: formState.catPreferencePhysical,
-        catPreferencePersonality: formState.catPreferencePersonality,
-        catPreferenceNotWant: formState.catPreferenceNotWant,
-        whyInterested: formState.whyInterested,
-        adoptionReason: formState.adoptionReason,
-        ownCatBefore: formState.ownCatBefore,
-        ownKittenBefore: formState.ownKittenBefore,
-        alreadyHaveVeterinarian: formState.alreadyHaveVeterinarian,
-        catAllowedHomeArea: formState.catAllowedHomeArea,
-        catHomeAloneHours: formState.catHomeAloneHours,
-        catDisciplineType: formState.catDisciplineType,
-        catEscapeSteps: formState.catEscapeSteps,
+        catIndoorOutdoor: trimText(formState.catIndoorOutdoor),
+        catPreferenceBreed: trimText(formState.catPreferenceBreed),
+        catPreferencePhysical: trimText(formState.catPreferencePhysical),
+        catPreferencePersonality: trimText(formState.catPreferencePersonality),
+        catPreferenceNotWant: trimText(formState.catPreferenceNotWant),
+        whyInterested: trimText(formState.whyInterested),
+        adoptionReason: trimText(formState.adoptionReason),
+        ownCatBefore: trimText(formState.ownCatBefore),
+        ownKittenBefore: trimText(formState.ownKittenBefore),
+        alreadyHaveVeterinarian: trimText(formState.alreadyHaveVeterinarian),
+        catAllowedHomeArea: trimText(formState.catAllowedHomeArea),
+        catHomeAloneHours: trimText(formState.catHomeAloneHours),
+        catDisciplineType: trimText(formState.catDisciplineType),
+        catEscapeSteps: trimText(formState.catEscapeSteps),
 
         currentPets: formState.currentPets || [],
-        currentlyHavePets: formState.currentlyHavePets,
+        currentlyHavePets: trimText(formState.currentlyHavePets),
 
         pastPets: formState.pastPets || [],
-        ownPetsBefore: formState.ownPetsBefore,
+        ownPetsBefore: trimText(formState.ownPetsBefore),
 
-        bredAnimalDescription: formState.bredAnimalDescription,
-        ownedDeclawedOrDebarked: formState.ownedDeclawedOrDebarked,
-        movedWithPet: formState.movedWithPet,
-        ownedSpecialNeedsPet: formState.ownedSpecialNeedsPet,
-        mobilityDevice: formState.mobilityDevice,
+        bredAnimalDescription: trimText(formState.bredAnimalDescription),
+        ownedDeclawedOrDebarked: trimText(formState.ownedDeclawedOrDebarked),
+        movedWithPet: trimText(formState.movedWithPet),
+        ownedSpecialNeedsPet: trimText(formState.ownedSpecialNeedsPet),
+        mobilityDevice: trimText(formState.mobilityDevice),
         surrenderConditions: formState.surrenderConditions || [],
-        surrenderPlan: formState.surrenderPlan,
-        foodTypeBrand: formState.foodTypeBrand,
-        affordVetCare: formState.affordVetCare,
-        affordEmergencyCost: formState.affordEmergencyCost,
+        surrenderPlan: trimText(formState.surrenderPlan),
+        foodTypeBrand: trimText(formState.foodTypeBrand),
+        affordVetCare: trimText(formState.affordVetCare),
+        affordEmergencyCost: trimText(formState.affordEmergencyCost),
 
-        agreementSignature1: formState.agreementSignature1,
-        agreementSignature2: formState.agreementSignature2,
-        agreementSignature3: formState.agreementSignature3,
+        agreementSignature1: trimText(formState.agreementSignature1),
+        agreementSignature2: trimText(formState.agreementSignature2),
+        agreementSignature3: trimText(formState.agreementSignature3),
         signatureData: formState.signatureData,
 
-        dogWhySelected: formState.dogWhySelected,
+        dogWhySelected: trimText(formState.dogWhySelected),
         dogHeardAbout: formState.dogHeardAbout || [],
-        dogFencedBackyard: formState.dogFencedBackyard,
-        dogHasPool: formState.dogHasPool,
-        dogPoolFence: formState.dogPoolFence,
+        dogFencedBackyard: trimText(formState.dogFencedBackyard),
+        dogHasPool: trimText(formState.dogHasPool),
+        dogPoolFence: trimText(formState.dogPoolFence),
         dogHouseholdDescription: formState.dogHouseholdDescription || [],
         dogKeptLocation: formState.dogKeptLocation || [],
         dogSleepingLocation: formState.dogSleepingLocation || [],
         dogAloneLocation: formState.dogAloneLocation || [],
-        dogExercisePotty: formState.dogExercisePotty,
-        dogCareResponsible: formState.dogCareResponsible,
-        dogAnnualExpense: formState.dogAnnualExpense,
-        dogTravelArrangements: formState.dogTravelArrangements,
-        dogWillingToPottyTrain: formState.dogWillingToPottyTrain,
+        dogExercisePotty: trimText(formState.dogExercisePotty),
+        dogCareResponsible: trimText(formState.dogCareResponsible),
+        dogAnnualExpense: trimText(formState.dogAnnualExpense),
+        dogTravelArrangements: trimText(formState.dogTravelArrangements),
+        dogWillingToPottyTrain: trimText(formState.dogWillingToPottyTrain),
         dogTrainingExperience: formState.dogTrainingExperience || [],
-        dogWillingTrainingClass: formState.dogWillingTrainingClass,
+        dogWillingTrainingClass: trimText(formState.dogWillingTrainingClass),
         dogConfinementTypes: formState.dogConfinementTypes || [],
-        dogBondingTime: formState.dogBondingTime,
-        dogDeniedOwnership: formState.dogDeniedOwnership,
+        dogBondingTime: trimText(formState.dogBondingTime),
+        dogDeniedOwnership: trimText(formState.dogDeniedOwnership),
 
         fax_number: formState.fax_number || '',
       }

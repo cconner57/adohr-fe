@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import type { FormState } from '../../../models/adopt-form'
-import { getAdoptionValidationErrors } from '../adoptionValidation'
+import { findFirstInvalidAdoptionStep, getAdoptionValidationErrors } from '../adoptionValidation'
 
 const createMockFormState = (overrides: Partial<FormState> = {}): FormState => ({
   fax_number: '',
@@ -229,6 +229,45 @@ describe('getAdoptionValidationErrors', () => {
       const errors = getAdoptionValidationErrors(6, formState, 'dog')
       expect(errors).toContain('Typed names must match')
       expect(errors).toContain('Final Signature')
+    })
+  })
+
+  describe('Whitespace-only and full-form validation', () => {
+    it('rejects whitespace-only values across required fields', () => {
+      const formState = createMockFormState({
+        firstName: '   ',
+        adoptionReason: '   ',
+        surrenderPlan: '   ',
+      })
+      expect(getAdoptionValidationErrors(0, formState, 'cat')).toContain('First Name')
+      expect(getAdoptionValidationErrors(2, formState, 'cat')).toContain('Adoption Reason')
+      expect(getAdoptionValidationErrors(5, formState, 'cat')).toContain('Surrender Plan')
+    })
+
+    it('finds the first incomplete earlier step before submit', () => {
+      const formState = createMockFormState({
+        homeOwnership: 'Rent',
+        landlordName: '   ',
+        landlordPhoneNumber: '555-555-0000',
+        allowPets: 'Yes',
+        monthlyFee: 'No',
+        breedRestrictionsWeightLimit: 'None',
+        allergies: 'No',
+        primaryOwner: true,
+        yearsAtAddress: '2',
+        previousAddress: 'Old St',
+        expectToMove: 'No',
+        travelPlan: 'Pet sitter',
+        catAccess: ['None'],
+        catIndoorOutdoor: 'Indoor Only',
+      })
+      const invalid = findFirstInvalidAdoptionStep(formState, 'cat', false)
+      expect(invalid).toEqual({
+        validationStep: 1,
+        uiStep: 2,
+        label: 'Home',
+        errors: ['Landlord Name'],
+      })
     })
   })
 })

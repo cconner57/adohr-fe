@@ -26,6 +26,27 @@ describe('parseApiErrorMessage', () => {
     ).toBe('Nested message')
   })
 
+  it('formats 422 field-level error details instead of generic userMessage', () => {
+    expect(
+      parseApiErrorMessage(
+        {
+          userMessage: 'Validation failed. Please correct the errors and try again.',
+          error: {
+            code: 'VALIDATION_FAILED',
+            message: 'Validation failed. Please correct the errors and try again.',
+            detail: {
+              firstName: 'must be provided',
+              catPreferenceBreed: 'must be 200 characters or fewer',
+            },
+          },
+        },
+        'Fallback message',
+      ),
+    ).toBe(
+      'Please check: First Name (is required), Breed / Coat Preferences (must be 200 characters or fewer).',
+    )
+  })
+
   it('returns the fallback when the payload does not contain a message', () => {
     expect(parseApiErrorMessage({ error: { code: 'VALIDATION_ERROR' } }, 'Fallback message')).toBe(
       'Fallback message',

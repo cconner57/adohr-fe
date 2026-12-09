@@ -204,8 +204,18 @@ const handleSubmit = async () => {
     const isSubmissionSuccessful = await adoptionStore.submitApplication()
     if (isSubmissionSuccessful) {
       petStore.clearSelectedPet()
+      globalThis.scrollTo({ top: 0, behavior: 'smooth' })
+    } else {
+      setTimeout(() => {
+        const errorBanner = document.querySelector(
+          '.error-summary, .validation-summary',
+        ) as HTMLElement | null
+        if (errorBanner) {
+          errorBanner.focus()
+          errorBanner.scrollIntoView({ behavior: 'smooth', block: 'center' })
+        }
+      }, 0)
     }
-    globalThis.scrollTo({ top: 0, behavior: 'smooth' })
   }
 }
 

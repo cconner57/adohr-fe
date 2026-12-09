@@ -100,9 +100,81 @@ export const fetchWithRetry = async (
   throw lastError
 }
 
+const VALIDATION_FIELD_LABELS: Record<string, string> = {
+  firstName: 'First Name',
+  lastName: 'Last Name',
+  age: 'Age',
+  email: 'Email',
+  address: 'Address',
+  addressLine2: 'Address Line 2',
+  city: 'City',
+  state: 'State',
+  zip: 'ZIP Code',
+  phoneNumber: 'Phone Number',
+  cellPhoneNumber: 'Cell Phone Number',
+  adultMembersAgreed: 'Household Agreement',
+  homeType: 'Home Type',
+  homeOwnership: 'Own or Rent',
+  landlordName: 'Landlord Name',
+  landlordPhoneNumber: 'Landlord Phone',
+  previousAddress: 'Previous Address',
+  petName: 'Pet Name',
+  whyInterested: 'Why Interested',
+  adoptionReason: 'Reason for Adopting',
+  ownPetsBefore: 'Past Pets Question',
+  surrenderPlan: 'Surrender Plan',
+  catPreferenceBreed: 'Breed / Coat Preferences',
+  catPreferencePhysical: 'Physical Preferences',
+  catPreferencePersonality: 'Personality Preferences',
+  catPreferenceNotWant: 'Traits Not Wanted',
+  agreementSignature1: 'Commitment Signature',
+  agreementSignature2: 'Homecheck Consent',
+  agreementSignature3: 'Agreement Signature',
+  signatureData: 'Final Signature',
+}
+
+const formatValidationFieldName = (key: string): string => {
+  const mapped = VALIDATION_FIELD_LABELS[key]
+  if (mapped) return mapped
+  return key
+    .replace(/[_-]+/g, ' ')
+    .replace(/([a-z0-9])([A-Z])/g, '$1 $2')
+    .replace(/\b\w/g, (char) => char.toUpperCase())
+    .trim()
+}
+
+const formatValidationReason = (reason: string): string => {
+  const trimmed = reason.trim()
+  if (trimmed === 'must be provided') return 'is required'
+  if (trimmed === 'must be provided for renters') return 'is required for renters'
+  return trimmed
+}
+
+const formatValidationDetails = (detail: unknown): string | null => {
+  if (!isRecord(detail)) return null
+  const entries = Object.entries(detail).filter(
+    ([, val]) => typeof val === 'string' && val.trim().length > 0,
+  )
+  if (entries.length === 0) return null
+
+  const formatted = entries
+    .slice(0, 4)
+    .map(([field, reason]) => `${formatValidationFieldName(field)} (${formatValidationReason(String(reason))})`)
+  const extraCount = entries.length - formatted.length
+  const suffix = extraCount > 0 ? `, and ${extraCount} more` : ''
+  return `Please check: ${formatted.join(', ')}${suffix}.`
+}
+
 export const parseApiErrorMessage = (payload: unknown, fallback: string) => {
   if (!isRecord(payload)) {
     return fallback
+  }
+
+  if (isRecord(payload.error)) {
+    const detailMessage = formatValidationDetails(payload.error.detail)
+    if (detailMessage) {
+      return detailMessage
+    }
   }
 
   if (typeof payload.userMessage === 'string' && payload.userMessage.trim()) {
