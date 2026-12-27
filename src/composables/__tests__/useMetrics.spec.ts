@@ -55,4 +55,21 @@ describe('useMetrics (ADOHR-FE)', () => {
     await submitMetric('arbitrary_event', { petId: 'pet-1' })
     expect(sendBeaconMock).not.toHaveBeenCalled()
   })
+
+  it('forwards page_view navigation to platform telemetry with external_website surface', async () => {
+    ;(globalThis as Record<string, unknown>)['__ENABLE_PUBLIC_METRICS_TEST__'] = true
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true })
+    vi.stubGlobal('navigator', {})
+    vi.stubGlobal('fetch', fetchMock)
+
+    const { submitMetric } = useMetrics()
+    await submitMetric('page_view', { path: '/adopt' })
+
+    expect(fetchMock).toHaveBeenCalledTimes(2)
+    const [pvUrl, pvInit] = fetchMock.mock.calls[1]!
+    expect(pvUrl).toContain('/v1/telemetry/page-view')
+    const pvPayload = JSON.parse((pvInit as RequestInit).body as string)
+    expect(pvPayload.surface).toBe('external_website')
+    expect(pvPayload.path).toBe('/adopt')
+  })
 })

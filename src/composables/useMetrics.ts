@@ -2,6 +2,7 @@ import { API_BASE_URL } from '@/constants/api'
 import { PUBLIC_ORG_ID } from '@/utils/api'
 
 const PUBLIC_METRICS_URL = `${API_BASE_URL}/public/metrics`
+const TELEMETRY_PAGE_VIEW_URL = `${API_BASE_URL}/v1/telemetry/page-view`
 const SESSION_KEY = 'adohr_public_telemetry_sid'
 
 const ALLOWED_EVENTS = new Set([
@@ -117,12 +118,13 @@ export const useMetrics = () => {
     const rawStep =
       meta['step'] !== undefined && meta['step'] !== null ? String(meta['step']) : ''
 
+    const cleanPath = rawPath.split('?')[0]?.split('#')[0] ?? ''
     const payload = {
       orgId: rawOrgId,
       eventType: normalizedEvent,
       entityId: rawEntityId,
       sessionId: getAnonymousSessionId(),
-      path: rawPath.split('?')[0]?.split('#')[0] ?? '',
+      path: cleanPath,
       step: rawStep,
       meta,
     }
@@ -130,16 +132,37 @@ export const useMetrics = () => {
     const body = JSON.stringify(payload)
     if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
       const blob = new Blob([body], { type: 'application/json' })
-      if (navigator.sendBeacon(PUBLIC_METRICS_URL, blob)) return
+      navigator.sendBeacon(PUBLIC_METRICS_URL, blob)
+    } else if (typeof fetch === 'function') {
+      await fetch(PUBLIC_METRICS_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body,
+        keepalive: true,
+      }).catch(() => {})
     }
 
-    if (typeof fetch !== 'function') return
-    await fetch(PUBLIC_METRICS_URL, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body,
-      keepalive: true,
-    }).catch(() => {})
+    if (normalizedEvent === 'page_view' && cleanPath.startsWith('/')) {
+      const pvBody = JSON.stringify({
+        path: cleanPath,
+        name: typeof meta['name'] === 'string' ? meta['name'] : '',
+        surface: 'external_website',
+        orgId: rawOrgId,
+        durationMs: 0,
+        durationOnly: false,
+      })
+      if (typeof navigator !== 'undefined' && typeof navigator.sendBeacon === 'function') {
+        const pvBlob = new Blob([pvBody], { type: 'application/json' })
+        navigator.sendBeacon(TELEMETRY_PAGE_VIEW_URL, pvBlob)
+      } else if (typeof fetch === 'function') {
+        await fetch(TELEMETRY_PAGE_VIEW_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: pvBody,
+          keepalive: true,
+        }).catch(() => {})
+      }
+    }
   }
 
   return {
