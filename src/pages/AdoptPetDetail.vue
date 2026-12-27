@@ -4,6 +4,7 @@ import { useRoute, useRouter } from 'vue-router'
 
 import AdoptDetail from '@/components/adopt/adopt-view/AdoptDetail.vue'
 import AdoptDetailSkeleton from '@/components/adopt/adopt-view/AdoptDetailSkeleton.vue'
+import { useMetrics } from '@/composables/useMetrics'
 import {
   applySeoMeta,
   removeStructuredData,
@@ -118,6 +119,12 @@ const loadPetDetail = async () => {
     if (requestToken !== activeLoadToken) return
     pet.value = resolved
     syncPetSeo(resolved, !resolved)
+    if (resolved) {
+      void useMetrics().submitMetric('pet_view', {
+        petId: resolved.id,
+        species: resolved.species,
+      })
+    }
   } catch (err: unknown) {
     if (requestToken !== activeLoadToken) return
     pet.value = null

@@ -2,6 +2,7 @@ import { computed, ref } from 'vue'
 
 import { useUIStore } from '../stores/ui'
 import { vibrate } from '../utils/haptics'
+import { useMetrics } from './useMetrics'
 
 const STORAGE_KEY = 'adohr_saved_pets'
 
@@ -53,6 +54,7 @@ export function useFavorites() {
       savedPetIds.value = [...savedPetIds.value, normalizedId]
       persistSavedPets(savedPetIds.value)
       uiStore.showToast(petName ? `Saved ${petName} to your favorites! ❤️` : 'Saved to favorites! ❤️', 'success')
+      void useMetrics().submitMetric('favorite_add', { petId: normalizedId })
       return true
     }
   }
