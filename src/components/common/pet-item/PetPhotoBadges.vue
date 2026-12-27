@@ -14,6 +14,9 @@ const props = withDefaults(
     specialNeedsText?: string
     isBonded?: boolean
     bondedWithNames?: string[] | null
+    prefersToBeAlone?: boolean
+    mustGoWithAnotherPet?: boolean
+    mustGoWithAnotherText?: string
     size?: 'sm' | 'md' | 'lg'
   }>(),
   {
@@ -28,6 +31,9 @@ const props = withDefaults(
     specialNeedsText: '',
     isBonded: false,
     bondedWithNames: null,
+    prefersToBeAlone: false,
+    mustGoWithAnotherPet: false,
+    mustGoWithAnotherText: '',
     size: 'md',
   },
 )
@@ -98,7 +104,7 @@ interface IPhotoBadge {
   id: string
   text: string
   class: string
-  icon: 'coming-soon' | 'star' | 'special-needs' | 'bonded' | 'status'
+  icon: 'coming-soon' | 'star' | 'special-needs' | 'bonded' | 'companion' | 'alone' | 'status'
   ariaLabel: string
 }
 
@@ -158,6 +164,25 @@ const bottomDockBadges = computed<IPhotoBadge[]>(() => {
       class: 'badge-bonded',
       icon: 'bonded',
       ariaLabel: 'Bonded pair',
+    })
+  }
+  if (props.mustGoWithAnotherPet) {
+    const companionLabel = props.mustGoWithAnotherText?.trim() || 'Must go with another pet'
+    badges.push({
+      id: 'companion-required',
+      text: companionLabel,
+      class: 'badge-companion-required',
+      icon: 'companion',
+      ariaLabel: companionLabel,
+    })
+  }
+  if (props.prefersToBeAlone) {
+    badges.push({
+      id: 'prefers-alone',
+      text: 'Prefers to be alone',
+      class: 'badge-prefers-alone',
+      icon: 'alone',
+      ariaLabel: 'Prefers to be the only pet in the home',
     })
   }
   return badges
@@ -317,6 +342,40 @@ function collapseDockBadge() {
           aria-hidden="true"
         >
           <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+        </svg>
+        <svg
+          v-else-if="badge.icon === 'companion'"
+          class="dock-badge-icon"
+          width="13"
+          height="13"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+          <circle cx="9" cy="7" r="4" />
+          <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+          <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+        </svg>
+        <svg
+          v-else-if="badge.icon === 'alone'"
+          class="dock-badge-icon"
+          width="13"
+          height="13"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2.5"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+          aria-hidden="true"
+        >
+          <path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+          <circle cx="12" cy="14" r="2.2" />
         </svg>
         <svg
           v-else

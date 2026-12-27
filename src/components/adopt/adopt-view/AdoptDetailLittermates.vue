@@ -3,6 +3,7 @@ import { computed } from 'vue'
 
 import type { IPet, ISibling } from '../../../models/common.ts'
 import { formatDate } from '../../../utils/common.ts'
+import { getPetPlacementFlags, getPetSpecialNeeds } from '../../../utils/petNormalizer'
 import PetItem from '../../common/pet-item/PetItem.vue'
 
 const props = defineProps<{
@@ -18,6 +19,10 @@ interface IDisplaySibling {
   description: string
   isSponsored: boolean
   status: string
+  isSpecialNeeds: boolean
+  prefersToBeAlone: boolean
+  mustGoWithAnotherPet: boolean
+  mustGoWithAnotherText: string
 }
 
 const litterGroupName = computed(() => {
@@ -44,25 +49,36 @@ const siblingsList = computed<IDisplaySibling[]>(() => {
         description: '',
         isSponsored: false,
         status: sibling.status || 'available',
+        isSpecialNeeds: false,
+        prefersToBeAlone: false,
+        mustGoWithAnotherPet: false,
+        mustGoWithAnotherText: '',
       }
     })
   }
 
   // 2. Fallback to passed littermates IPet array
   if (props.littermates && props.littermates.length > 0) {
-    return props.littermates.map((littermate: IPet) => ({
-      id: littermate.slug || littermate.id,
-      name: littermate.name,
-      photo: littermate.photos?.find((p) => p.isPrimary)?.url || null,
-      capsules: [
-        littermate.species || '',
-        littermate.sex || '',
-        littermate.physical?.dateOfBirth ? formatDate(littermate.physical.dateOfBirth, true) : '',
-      ].filter(Boolean),
-      description: littermate.descriptions?.fun || '',
-      isSponsored: littermate.sponsored?.isSponsored || false,
-      status: littermate.details?.status || '',
-    }))
+    return props.littermates.map((littermate: IPet) => {
+      const placement = getPetPlacementFlags(littermate)
+      return {
+        id: littermate.slug || littermate.id,
+        name: littermate.name,
+        photo: littermate.photos?.find((p) => p.isPrimary)?.url || null,
+        capsules: [
+          littermate.species || '',
+          littermate.sex || '',
+          littermate.physical?.dateOfBirth ? formatDate(littermate.physical.dateOfBirth, true) : '',
+        ].filter(Boolean),
+        description: littermate.descriptions?.fun || '',
+        isSponsored: littermate.sponsored?.isSponsored || false,
+        status: littermate.details?.status || '',
+        isSpecialNeeds: getPetSpecialNeeds(littermate).isSpecialNeeds,
+        prefersToBeAlone: placement.prefersToBeAlone,
+        mustGoWithAnotherPet: placement.mustGoWithAnotherPet,
+        mustGoWithAnotherText: placement.mustGoWithAnotherText,
+      }
+    })
   }
 
   return []
@@ -90,6 +106,11 @@ const siblingsList = computed<IDisplaySibling[]>(() => {
         :photo="sibling.photo"
         :isSponsored="sibling.isSponsored"
         :status="sibling.status"
+        :isSpecialNeeds="sibling.isSpecialNeeds"
+        :specialNeedsText="'Special Needs'"
+        :prefersToBeAlone="sibling.prefersToBeAlone"
+        :mustGoWithAnotherPet="sibling.mustGoWithAnotherPet"
+        :mustGoWithAnotherText="sibling.mustGoWithAnotherText"
       />
     </div>
   </section>

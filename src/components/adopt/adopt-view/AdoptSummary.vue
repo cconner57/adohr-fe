@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { useAdoptionEvents } from '../../../composables/useAdoptionEvents'
 import type { IPet } from '../../../models/common.ts'
-import { getPetCardCapsules, getPetSpecialNeeds } from '../../../utils/petNormalizer'
+import { getPetCardCapsules, getPetPlacementFlags, getPetSpecialNeeds } from '../../../utils/petNormalizer'
 import PetItem from '../../common/pet-item/PetItem.vue'
 
 defineProps<{
@@ -28,6 +28,9 @@ const { getPetAttendanceSchedule } = useAdoptionEvents()
       :bondedWithNames="pet.behavior?.bonded?.bondedWith ?? null"
       :isSpecialNeeds="getPetSpecialNeeds(pet).isSpecialNeeds"
       :specialNeedsText="'Special Needs'"
+      :prefersToBeAlone="getPetPlacementFlags(pet).prefersToBeAlone"
+      :mustGoWithAnotherPet="getPetPlacementFlags(pet).mustGoWithAnotherPet"
+      :mustGoWithAnotherText="getPetPlacementFlags(pet).mustGoWithAnotherText"
       :isComingSoon="Boolean(pet.details?.status === 'intake')"
       :isAttendingWeekend="Boolean(getPetAttendanceSchedule(pet.id) || getPetAttendanceSchedule(pet.slug) || pet.isAttendingWeekend)"
       :attendingScheduleText="getPetAttendanceSchedule(pet.id)?.scheduleText || getPetAttendanceSchedule(pet.slug)?.scheduleText || ''"

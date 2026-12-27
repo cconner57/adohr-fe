@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import { type Ref, ref } from 'vue'
 
 import { API_ENDPOINTS } from '../constants/api'
-import type { IPet } from '../models/common'
+import type { IPet, TSpecies } from '../models/common'
 import { PUBLIC_ORG_ID } from '../utils/api'
 import { extractPetsFromApiResponse } from '../utils/petNormalizer'
 
@@ -18,7 +18,7 @@ export const usePetStore = defineStore('pets', () => {
     id?: string
     name?: string
     petName?: string
-    species: 'cat' | 'dog'
+    species: TSpecies
   } | null>(null)
 
   const STORAGE_KEY = 'adoption_pet'
@@ -349,7 +349,7 @@ export const usePetStore = defineStore('pets', () => {
     id?: string
     name?: string
     petName?: string
-    species: 'cat' | 'dog'
+    species: TSpecies
   }) => {
     selectedPet.value = pet
     sessionStorage.setItem(STORAGE_KEY, JSON.stringify(selectedPet.value))

@@ -2,11 +2,24 @@
 import { computed } from 'vue'
 
 import type { IPet } from '../../../models/common.ts'
-import { getPetSpecialNeeds } from '../../../utils/petNormalizer'
+import { getPetPlacementFlags, getPetSpecialNeeds } from '../../../utils/petNormalizer'
 
 const props = defineProps<{
   pet: IPet
 }>()
+
+const specialNeedsInfo = computed(() => getPetSpecialNeeds(props.pet))
+const placementFlags = computed(() => getPetPlacementFlags(props.pet))
+const placementRequirementText = computed(() => {
+  const parts: string[] = []
+  if (placementFlags.value.mustGoWithAnotherPet && placementFlags.value.mustGoWithAnotherText) {
+    parts.push(placementFlags.value.mustGoWithAnotherText)
+  }
+  if (placementFlags.value.prefersToBeAlone) {
+    parts.push('Prefers to be alone')
+  }
+  return parts.join(' · ')
+})
 
 const isSpayedOrNeutered = (pet: IPet) => {
   const sex = pet?.sex?.trim().toLowerCase()
@@ -14,8 +27,6 @@ const isSpayedOrNeutered = (pet: IPet) => {
   if (sex === 'female') return 'Spayed'
   return 'Spayed/Neutered'
 }
-
-const specialNeedsInfo = computed(() => getPetSpecialNeeds(props.pet))
 
 const healthSummaryText = computed(() => {
   if (
@@ -91,6 +102,10 @@ const trainingText = computed(() => {
     <div v-if="specialNeedsInfo.specialNeedsText" class="adopt-detail__additional-info__item">
       <p>Special Needs</p>
       <p>{{ specialNeedsInfo.specialNeedsText }}</p>
+    </div>
+    <div v-if="placementRequirementText" class="adopt-detail__additional-info__item">
+      <p>Home Requirement</p>
+      <p>{{ placementRequirementText }}</p>
     </div>
     <div
       v-if="pet.medical?.currentMedications && pet.medical.currentMedications.length > 0"

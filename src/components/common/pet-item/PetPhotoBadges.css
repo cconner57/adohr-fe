@@ -244,6 +244,26 @@
       }
     }
 
+    &.badge-companion-required {
+      background-color: oklch(94% 0.05 245deg);
+      color: oklch(32% 0.14 245deg);
+      border-color: oklch(76% 0.11 245deg);
+
+      .dock-badge-icon {
+        color: oklch(44% 0.17 245deg);
+      }
+    }
+
+    &.badge-prefers-alone {
+      background-color: oklch(95% 0.06 55deg);
+      color: oklch(34% 0.14 45deg);
+      border-color: oklch(78% 0.12 55deg);
+
+      .dock-badge-icon {
+        color: oklch(46% 0.17 45deg);
+      }
+    }
+
     &.badge-warning {
       background-color: var(--color-warning);
       color: var(--text-primary);
@@ -270,6 +290,7 @@
     max-width: 0;
     opacity: 0;
     overflow: hidden;
+    text-overflow: ellipsis;
     white-space: nowrap;
     font-family: var(--font-sans, system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif);
     font-size: 0.68rem;

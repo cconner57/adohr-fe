@@ -6,7 +6,7 @@ import PetItem from '@/components/common/pet-item/PetItem.vue'
 import PetItemSkeleton from '@/components/common/pet-item/PetItemSkeleton.vue'
 import Button from '@/components/common/ui/Button.vue'
 import type { IPet } from '@/models/common'
-import { getPetCardCapsules } from '@/utils/petNormalizer'
+import { getPetCardCapsules, getPetPlacementFlags, getPetSpecialNeeds } from '@/utils/petNormalizer'
 import { useIsMobile } from '@/utils/useIsMobile'
 
 const props = defineProps<{
@@ -121,6 +121,13 @@ const displayedPets = computed((): IPet[] => {
         :size="isMobile ? 'large' : 'medium'"
         :isSponsored="pet.sponsored?.isSponsored ?? false"
         :status="pet.details?.status ?? ''"
+        :isBonded="Boolean(pet.behavior?.bonded?.isBonded)"
+        :bondedWithNames="pet.behavior?.bonded?.bondedWith ?? null"
+        :isSpecialNeeds="getPetSpecialNeeds(pet).isSpecialNeeds"
+        :specialNeedsText="'Special Needs'"
+        :prefersToBeAlone="getPetPlacementFlags(pet).prefersToBeAlone"
+        :mustGoWithAnotherPet="getPetPlacementFlags(pet).mustGoWithAnotherPet"
+        :mustGoWithAnotherText="getPetPlacementFlags(pet).mustGoWithAnotherText"
       />
     </div>
   </section>

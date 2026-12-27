@@ -2,6 +2,7 @@
 import { computed } from 'vue'
 
 import Select, { type ISelectOption } from '@/components/common/ui/Select.vue'
+import type { TSpecies } from '@/models/common'
 
 interface IPolicyItem {
   title: string
@@ -11,7 +12,7 @@ interface IPolicyItem {
 const props = withDefaults(
   defineProps<{
     isKitten?: boolean
-    species?: 'cat' | 'dog'
+    species?: TSpecies
     secondPetId?: string | null
     availablePetsOptions?: ISelectOption[]
     animalLabel?: string

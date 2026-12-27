@@ -123,4 +123,33 @@ describe('PetPhotoBadges.vue', () => {
     expect(dockBadges.length).toBe(1)
     expect(dockBadges[0].classes()).toContain('is-standalone')
   })
+
+  it('renders prefers to be alone badge in bottom dock when prefersToBeAlone is true', () => {
+    const wrapper = mount(PetPhotoBadges, {
+      props: {
+        prefersToBeAlone: true,
+      },
+    })
+
+    const dockBadges = wrapper.findAll('.bottom-badge-dock .dock-badge')
+    expect(dockBadges.length).toBe(1)
+    expect(dockBadges[0].classes()).toContain('badge-prefers-alone')
+    expect(dockBadges[0].classes()).toContain('is-standalone')
+    expect(dockBadges[0].text()).toContain('Prefers to be alone')
+  })
+
+  it('renders species-dynamic companion badge in bottom dock when mustGoWithAnotherPet is true', () => {
+    const wrapper = mount(PetPhotoBadges, {
+      props: {
+        mustGoWithAnotherPet: true,
+        mustGoWithAnotherText: 'Must go with another dog',
+      },
+    })
+
+    const dockBadges = wrapper.findAll('.bottom-badge-dock .dock-badge')
+    expect(dockBadges.length).toBe(1)
+    expect(dockBadges[0].classes()).toContain('badge-companion-required')
+    expect(dockBadges[0].classes()).toContain('is-standalone')
+    expect(dockBadges[0].text()).toContain('Must go with another dog')
+  })
 })

@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import {
   extractPetsFromApiResponse,
   getPetCardCapsules,
+  getPetPlacementFlags,
   getPetSpecialNeeds,
   normalizePet,
   normalizePetPhotos,
@@ -241,5 +242,44 @@ describe('petNormalizer', () => {
     expect(restricted.profileSettings.showDetailCapsules).toBe(false)
     expect(getPetCardCapsules(restricted)).toEqual(['—', '—', '—'])
     expect(getPetCardCapsules(defaulted)).toEqual(['cat', 'unknown', ''])
+  })
+
+  it('computes dynamic species placement flags and prefersToBeAlone', () => {
+    const cat = normalizePet({
+      id: 'pet-cat-companion',
+      name: 'Oliver',
+      species: 'cat',
+      behavior: { mustGoWithAnotherCat: true, prefersToBeAlone: false },
+    })
+    expect(getPetPlacementFlags(cat)).toEqual({
+      prefersToBeAlone: false,
+      mustGoWithAnotherPet: true,
+      mustGoWithAnotherText: 'Must go with another cat',
+    })
+
+    const dog = normalizePet({
+      id: 'pet-dog-companion',
+      name: 'Rex',
+      species: 'dog',
+      behavior: { mustGoWithAnotherPet: true, prefersToBeAlone: false },
+    })
+    expect(getPetPlacementFlags(dog)).toEqual({
+      prefersToBeAlone: false,
+      mustGoWithAnotherPet: true,
+      mustGoWithAnotherText: 'Must go with another dog',
+    })
+
+    const bird = normalizePet({
+      id: 'pet-bird-companion',
+      name: 'Kiwi',
+      species: 'bird',
+      behavior: { mustGoWithAnotherPet: true, prefersToBeAlone: true },
+    })
+    expect(bird.species).toBe('bird')
+    expect(getPetPlacementFlags(bird)).toEqual({
+      prefersToBeAlone: true,
+      mustGoWithAnotherPet: true,
+      mustGoWithAnotherText: 'Must go with another bird',
+    })
   })
 })

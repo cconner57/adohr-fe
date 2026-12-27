@@ -1,6 +1,6 @@
 import type { TPetBreed } from '../constants/breeds.ts'
 
-export type TSpecies = 'cat' | 'dog'
+export type TSpecies = 'cat' | 'dog' | 'bird' | 'fish' | 'reptile' | 'other'
 export type TSex = 'male' | 'female'
 export type TSize = 'extra-small' | 'small' | 'medium' | 'large' | 'extra-large'
 export type TAgeGroup = 'baby' | 'young' | 'adult' | 'senior'
@@ -116,6 +116,7 @@ export interface IPet {
     isLitterBoxTrained?: boolean | null
     mustGoWithAnotherCat?: boolean | null
     mustGoWithAnotherDog?: boolean | null
+    mustGoWithAnotherPet?: boolean | null
     personalityTags: TTemperament[] | null
     prefersToBeAlone: boolean | null
     specialNeeds?: string | null

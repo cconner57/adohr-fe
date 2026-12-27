@@ -102,8 +102,19 @@ export function normalizePet(raw: Record<string, unknown>): IPet {
   const name = (raw.name || raw.petName || 'Unnamed Pet') as string
 
   // Species normalization
-  const rawSpecies = String(raw.species || 'cat').toLowerCase()
-  const species: TSpecies = rawSpecies.includes('dog') ? 'dog' : 'cat'
+  const rawSpecies = String(raw.species || 'cat').trim().toLowerCase()
+  let species: TSpecies = 'cat'
+  if (rawSpecies.includes('dog')) {
+    species = 'dog'
+  } else if (rawSpecies.includes('bird')) {
+    species = 'bird'
+  } else if (rawSpecies.includes('fish')) {
+    species = 'fish'
+  } else if (rawSpecies.includes('reptile')) {
+    species = 'reptile'
+  } else if (rawSpecies === 'other') {
+    species = 'other'
+  }
 
   // Sex normalization
   const rawSex = String(raw.sex || raw.gender || 'unknown').toLowerCase()
@@ -259,10 +270,17 @@ export function normalizePet(raw: Record<string, unknown>): IPet {
       isGoodWithOtherAnimals,
       isHouseTrained,
       isLitterBoxTrained,
-      mustGoWithAnotherCat: (beh.mustGoWithAnotherCat ?? raw.mustGoWithAnotherCat ?? null) as boolean | null,
-      mustGoWithAnotherDog: (beh.mustGoWithAnotherDog ?? raw.mustGoWithAnotherDog ?? null) as boolean | null,
+      mustGoWithAnotherCat: parseTriStateBoolean(
+        beh.mustGoWithAnotherCat ?? raw.mustGoWithAnotherCat,
+      ),
+      mustGoWithAnotherDog: parseTriStateBoolean(
+        beh.mustGoWithAnotherDog ?? raw.mustGoWithAnotherDog,
+      ),
+      mustGoWithAnotherPet: parseTriStateBoolean(
+        beh.mustGoWithAnotherPet ?? raw.mustGoWithAnotherPet,
+      ),
       personalityTags,
-      prefersToBeAlone: (beh.prefersToBeAlone ?? raw.prefersToBeAlone ?? null) as boolean | null,
+      prefersToBeAlone: parseTriStateBoolean(beh.prefersToBeAlone ?? raw.prefersToBeAlone),
       specialNeeds,
     },
     details: {
@@ -447,5 +465,36 @@ export function getPetSpecialNeeds(pet?: IPet | null): {
     isSpecialNeeds: uniqueItems.length > 0,
     specialNeedsText: uniqueItems.join(', '),
     specialNeedsList: uniqueItems,
+  }
+}
+
+export function getPetPlacementFlags(pet?: IPet | null): {
+  prefersToBeAlone: boolean
+  mustGoWithAnotherPet: boolean
+  mustGoWithAnotherText: string
+} {
+  if (!pet) {
+    return {
+      prefersToBeAlone: false,
+      mustGoWithAnotherPet: false,
+      mustGoWithAnotherText: '',
+    }
+  }
+
+  const behavior = pet.behavior
+  const species = (pet.species || '').trim().toLowerCase()
+  const companionSpecies = !species || species === 'other' ? 'pet' : species
+  const mustGoWithAnotherPet = Boolean(
+    behavior?.mustGoWithAnotherPet === true ||
+      behavior?.mustGoWithAnotherCat === true ||
+      behavior?.mustGoWithAnotherDog === true,
+  )
+
+  return {
+    prefersToBeAlone: Boolean(behavior?.prefersToBeAlone === true),
+    mustGoWithAnotherPet,
+    mustGoWithAnotherText: mustGoWithAnotherPet
+      ? `Must go with another ${companionSpecies}`
+      : '',
   }
 }

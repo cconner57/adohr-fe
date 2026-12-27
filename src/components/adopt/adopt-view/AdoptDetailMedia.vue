@@ -7,7 +7,7 @@ import ImagePlaceholder from '@/components/common/ui/ImagePlaceholder.vue'
 import { useAdoptionEvents } from '@/composables/useAdoptionEvents'
 import { useFavorites } from '@/composables/useFavorites'
 import type { IPet } from '@/models/common'
-import { getPetSpecialNeeds } from '@/utils/petNormalizer'
+import { getPetPlacementFlags, getPetSpecialNeeds } from '@/utils/petNormalizer'
 
 const props = defineProps<{
   petPhotoUrl: string
@@ -195,6 +195,9 @@ watch(
         :specialNeedsText="getPetSpecialNeeds(pet).specialNeedsText"
         :isBonded="Boolean(pet.behavior?.bonded?.isBonded)"
         :bondedWithNames="pet.behavior?.bonded?.bondedWith ?? null"
+        :prefersToBeAlone="getPetPlacementFlags(pet).prefersToBeAlone"
+        :mustGoWithAnotherPet="getPetPlacementFlags(pet).mustGoWithAnotherPet"
+        :mustGoWithAnotherText="getPetPlacementFlags(pet).mustGoWithAnotherText"
       />
 
       <!-- Multi-photo thumbnails strip positioned inside the larger image on the bottom left -->

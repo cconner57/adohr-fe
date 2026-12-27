@@ -66,6 +66,18 @@ const props = defineProps({
     type: String,
     default: '',
   },
+  prefersToBeAlone: {
+    type: Boolean,
+    default: false,
+  },
+  mustGoWithAnotherPet: {
+    type: Boolean,
+    default: false,
+  },
+  mustGoWithAnotherText: {
+    type: String,
+    default: '',
+  },
   isComingSoon: {
     type: Boolean,
     default: false,
@@ -202,6 +214,9 @@ function trackPetClick() {
         :specialNeedsText="props.specialNeedsText"
         :isBonded="props.isBonded"
         :bondedWithNames="props.bondedWithNames"
+        :prefersToBeAlone="props.prefersToBeAlone"
+        :mustGoWithAnotherPet="props.mustGoWithAnotherPet"
+        :mustGoWithAnotherText="props.mustGoWithAnotherText"
       />
     </div>
     <div class="info-section">
