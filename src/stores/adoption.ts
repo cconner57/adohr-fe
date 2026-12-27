@@ -7,7 +7,10 @@ import { API_ENDPOINTS } from '../constants/api'
 import type { FormState } from '../models/adopt-form'
 import { fetchWithRetry, getApiErrorMessage, PUBLIC_ORG_ID, withPublicOrgId } from '../utils/api'
 import { usePetStore } from './pets'
-import { findFirstInvalidAdoptionStep, getAdoptionValidationErrors } from './validation/adoptionValidation'
+import {
+  findFirstInvalidAdoptionStep,
+  getAdoptionValidationErrors,
+} from './validation/adoptionValidation'
 
 const trimText = (value: string | null | undefined): string | null => {
   if (typeof value !== 'string') return value ?? null
@@ -30,9 +33,20 @@ const getInitialFormState = (): FormState => ({
   spouseLastName: null,
   roommatesNames: [''],
   childrenNamesAges: [{ name: '', age: '' }],
-  currentPets: [{ name: '', speciesBreedSize: '', age: '', source: '', spayedNeutered: '', likesDogs: '' }],
+  currentPets: [
+    { name: '', speciesBreedSize: '', age: '', source: '', spayedNeutered: '', likesDogs: '' },
+  ],
   currentlyHavePets: null,
-  pastPets: [{ name: '', speciesBreedSize: '', age: '', source: '', spayedNeutered: '', passedAwayReason: '' }],
+  pastPets: [
+    {
+      name: '',
+      speciesBreedSize: '',
+      age: '',
+      source: '',
+      spayedNeutered: '',
+      passedAwayReason: '',
+    },
+  ],
   ownPetsBefore: null,
   email: null,
   address: null,
@@ -238,8 +252,14 @@ export const useAdoptionStore = defineStore('adoption', () => {
           ? trimText(formState.generalPetName)
           : trimText(petStore.selectedPet?.petName || petStore.selectedPet?.name)
 
+      const resolvedSpecies =
+        petStore.selectedPet?.id && petStore.selectedPet.id !== 'unspecified'
+          ? trimText(petStore.selectedPet.species)
+          : null
+
       const payload = {
         petId: resolvedPetId,
+        species: resolvedSpecies,
         secondPetId: formState.secondPetId || null,
         petName: rawPetName,
         secondPetName:
@@ -380,7 +400,8 @@ export const useAdoptionStore = defineStore('adoption', () => {
     } catch (error: unknown) {
       console.error('Error submitting application:', error)
       if (error instanceof DOMException && error.name === 'TimeoutError') {
-        submissionError.value = 'Request timed out while submitting your application. Please try again.'
+        submissionError.value =
+          'Request timed out while submitting your application. Please try again.'
         return false
       }
       submissionError.value = error instanceof Error ? error.message : String(error)
