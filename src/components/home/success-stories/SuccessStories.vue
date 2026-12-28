@@ -16,7 +16,7 @@ function onImageError(id: string | number) {
 }
 
 const stories = computed(() => {
-  const featured = sortedItems.value.filter(s => s.isFeatured)
+  const featured = sortedItems.value.filter((s) => s.isFeatured)
   if (featured.length >= 3) {
     return featured.slice(0, 3)
   }
@@ -31,9 +31,7 @@ const stories = computed(() => {
         <p class="eyebrow">Happy Tails</p>
         <h2>Success <span class="display-accent">stories</span></h2>
       </div>
-      <RouterLink to="/happy-tails" class="view-all-link">
-        View all alumni stories →
-      </RouterLink>
+      <RouterLink to="/happy-tails" class="view-all-link"> View all alumni stories → </RouterLink>
     </header>
 
     <div class="stories-list">
@@ -47,10 +45,7 @@ const stories = computed(() => {
             loading="lazy"
             @error="onImageError(story.id)"
           />
-          <ImagePlaceholder
-            v-else
-            icon="paw"
-          />
+          <ImagePlaceholder v-else icon="paw" />
         </div>
         <div class="story-content">
           <h3>{{ story.petName }}</h3>
@@ -88,26 +83,30 @@ const stories = computed(() => {
     font-size: 0.75rem;
     font-weight: 700;
     text-transform: uppercase;
-    color: var(--color-secondary);
+    color: var(--color-warning);
     letter-spacing: 0.1em;
   }
 
   h2 {
     font-size: var(--font-size-h2);
-    color: var(--text-primary);
+    color: var(--text-inverse);
+
+    .display-accent {
+      color: var(--color-warning);
+    }
   }
 
   .view-all-link {
     font-weight: 700;
     font-size: 0.95rem;
-    color: var(--color-secondary);
+    color: var(--color-warning);
     text-decoration: none;
     padding-bottom: 4px;
     border-bottom: 2px solid transparent;
     transition: all 0.2s ease;
 
     &:hover {
-      border-bottom-color: var(--color-secondary);
+      border-bottom-color: var(--color-warning);
       transform: translateX(2px);
     }
   }
@@ -131,7 +130,9 @@ const stories = computed(() => {
     overflow: hidden;
     display: flex;
     flex-direction: column;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    transition:
+      transform 0.2s ease,
+      box-shadow 0.2s ease;
 
     &:hover {
       transform: translateY(-4px);

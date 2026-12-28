@@ -203,7 +203,11 @@ onMounted(() => {
 
 .events-band {
   width: 100%;
-  background: linear-gradient(180deg, oklch(from var(--color-primary) 92% 0.04 h), oklch(from var(--color-primary) 86% 0.06 h));
+  background: linear-gradient(
+    180deg,
+    oklch(from var(--color-primary) 92% 0.04 h),
+    oklch(from var(--color-primary) 86% 0.06 h)
+  );
   border-block: 2px solid var(--line-ink, oklch(from var(--text-primary) l c h / 20%));
   padding: clamp(36px, 5vw, 56px) 0;
   box-shadow: inset 0 2px 10px oklch(from var(--text-primary) l c h / 8%);
@@ -229,8 +233,8 @@ onMounted(() => {
 }
 
 .success-stories-section {
-  background-color: oklch(from var(--text-primary) 98% 0.01 70deg);
-  border-block: 1px solid var(--line-ink, oklch(from var(--text-primary) l c h / 12%));
+  background-color: var(--color-primary);
+  border-block: 1.5px solid var(--text-primary);
   padding: clamp(64px, 8vw, 100px) 0;
 }
 
