@@ -58,7 +58,7 @@ defineProps<{
   }
 
   &.seal-silver {
-    background: linear-gradient(135deg, #E0E0E0 0%, #BDBDBD 50%, #EEEEEE 100%);
+    background: linear-gradient(135deg, #E0E0E0 0%, #BDBDBD 50%, #EEE 100%);
 
     .seal-inner {
       border: 1.5px dashed #757575;

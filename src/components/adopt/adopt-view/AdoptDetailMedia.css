@@ -97,7 +97,7 @@
 
     &:hover {
       background-color: var(--text-inverse);
-      color: oklch(58% 0.24 25);
+      color: oklch(58% 0.24 25deg);
       scale: 1.15;
     }
 
@@ -107,9 +107,9 @@
     }
 
     &.is-fav {
-      background-color: oklch(96% 0.04 25);
-      border-color: oklch(75% 0.18 25);
-      color: oklch(58% 0.24 25);
+      background-color: oklch(96% 0.04 25deg);
+      border-color: oklch(75% 0.18 25deg);
+      color: oklch(58% 0.24 25deg);
       scale: 1.05;
 
       &:hover {
@@ -132,7 +132,7 @@
     border-radius: var(--radius-lg, 14px);
     background: oklch(0% 0 0deg / 45%);
     backdrop-filter: blur(8px);
-    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
     border: 1px solid oklch(100% 0 0deg / 20%);
     box-shadow: 0 4px 16px oklch(0% 0 0deg / 30%);
     scroll-snap-type: x mandatory;
@@ -201,7 +201,7 @@
       &.active {
         opacity: 1;
         border-color: var(--color-white);
-        box-shadow: 0 0 0 2px var(--color-primary), 0 2px 8px rgba(0, 0, 0, 0.4);
+        box-shadow: 0 0 0 2px var(--color-primary), 0 2px 8px rgb(0 0 0 / 40%);
         transform: scale(1.05);
       }
     }

@@ -122,7 +122,7 @@ const imgSrcComputed = computed(() => (props.imgSrc && props.imgSrc.length ? pro
   width: 48px;
   height: 48px;
   flex-shrink: 0;
-  color: #ffffff;
+  color: #fff;
 }
 
 img {

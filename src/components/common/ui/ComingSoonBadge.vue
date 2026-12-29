@@ -29,9 +29,9 @@ defineProps<{
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  background-color: oklch(93% 0.06 200);
-  color: oklch(32% 0.12 200);
-  border: 1px solid oklch(75% 0.1 200);
+  background-color: oklch(93% 0.06 200deg);
+  color: oklch(32% 0.12 200deg);
+  border: 1px solid oklch(75% 0.1 200deg);
   font-family: var(--font-mono);
   font-weight: 700;
   text-transform: uppercase;
@@ -42,7 +42,7 @@ defineProps<{
 
   svg {
     flex-shrink: 0;
-    color: oklch(40% 0.14 200);
+    color: oklch(40% 0.14 200deg);
   }
 
   &.coming-soon-badge--sm {

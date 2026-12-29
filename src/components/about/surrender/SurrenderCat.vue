@@ -82,25 +82,25 @@ const goToSurrenderForm = () => {
 
   :deep(.surrender-button) {
     background-color: var(--color-secondary, #e0571f) !important;
-    color: var(--text-inverse, #ffffff) !important;
+    color: var(--text-inverse, #fff) !important;
     border: 1.5px solid transparent !important;
-    box-shadow: 0 4px 14px oklch(0% 0 0 / 25%) !important;
+    box-shadow: 0 4px 14px oklch(0% 0 0deg / 25%) !important;
     font-weight: 700 !important;
   }
 
   :deep(.surrender-button:hover:not(:disabled)) {
     background-color: #c94a15 !important;
-    box-shadow: 0 6px 18px oklch(0% 0 0 / 35%) !important;
+    box-shadow: 0 6px 18px oklch(0% 0 0deg / 35%) !important;
     translate: 0 -2px !important;
   }
 
   :deep(.surrender-button:active:not(:disabled)) {
     translate: 0 0 !important;
-    box-shadow: 0 2px 6px oklch(0% 0 0 / 25%) !important;
+    box-shadow: 0 2px 6px oklch(0% 0 0deg / 25%) !important;
   }
 
   :deep(.surrender-button:focus-visible) {
-    outline: 2px solid var(--text-inverse, #ffffff) !important;
+    outline: 2px solid var(--text-inverse, #fff) !important;
     outline-offset: 3px !important;
   }
 }

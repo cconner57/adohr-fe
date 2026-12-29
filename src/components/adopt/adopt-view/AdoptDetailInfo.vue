@@ -231,10 +231,11 @@ const goodWithItems = computed(() => {
   .badge-warning { background-color: var(--color-warning); }
   .badge-secondary { background-color: var(--color-secondary); color: var(--color-white); }
   .badge-danger { background-color: var(--color-danger); color: var(--color-white); }
+
   .badge-coming-soon {
-    background-color: oklch(93% 0.06 200);
-    color: oklch(32% 0.12 200);
-    border: 1px solid oklch(75% 0.1 200);
+    background-color: oklch(93% 0.06 200deg);
+    color: oklch(32% 0.12 200deg);
+    border: 1px solid oklch(75% 0.1 200deg);
   }
 
   .header-badges {

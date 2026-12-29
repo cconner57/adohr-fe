@@ -92,7 +92,7 @@ const handleGoAdopt = () => {
   object-fit: cover;
   border-radius: var(--radius-full, 50%);
   border: 5px solid oklch(from var(--text-inverse) l c h / 20%);
-  box-shadow: 0 20px 48px -10px oklch(0% 0 0 / 35%);
+  box-shadow: 0 20px 48px -10px oklch(0% 0 0deg / 35%);
   margin-bottom: 0.5rem;
   margin-top: 1rem;
 }
@@ -123,35 +123,35 @@ p {
 /* Return Home: high-contrast brand Marmalade CTA on dark green ground */
 :deep(.btn-return-home) {
   background-color: var(--color-secondary, #e0571f) !important;
-  color: var(--text-inverse, #ffffff) !important;
+  color: var(--text-inverse, #fff) !important;
   border: 1.5px solid transparent !important;
-  box-shadow: 0 4px 14px oklch(0% 0 0 / 25%) !important;
+  box-shadow: 0 4px 14px oklch(0% 0 0deg / 25%) !important;
   font-weight: 700 !important;
 }
 
 :deep(.btn-return-home:hover:not(:disabled)) {
   background-color: #c94a15 !important;
-  box-shadow: 0 6px 18px oklch(0% 0 0 / 35%) !important;
+  box-shadow: 0 6px 18px oklch(0% 0 0deg / 35%) !important;
   translate: 0 -2px !important;
 }
 
 :deep(.btn-return-home:active:not(:disabled)) {
   translate: 0 0 !important;
-  box-shadow: 0 2px 6px oklch(0% 0 0 / 25%) !important;
+  box-shadow: 0 2px 6px oklch(0% 0 0deg / 25%) !important;
 }
 
 /* Meet Adoptable Pets: crisp high-contrast outline on dark pine ground */
 :deep(.btn-adopt-pets) {
   background-color: transparent !important;
-  color: var(--text-inverse, #ffffff) !important;
+  color: var(--text-inverse, #fff) !important;
   border: 1.5px solid oklch(from var(--text-inverse) l c h / 75%) !important;
   font-weight: 700 !important;
 }
 
 :deep(.btn-adopt-pets:hover:not(:disabled)) {
   background-color: oklch(from var(--text-inverse) l c h / 14%) !important;
-  border-color: var(--text-inverse, #ffffff) !important;
-  color: #ffffff !important;
+  border-color: var(--text-inverse, #fff) !important;
+  color: #fff !important;
   translate: 0 -2px !important;
 }
 
@@ -161,7 +161,7 @@ p {
 
 :deep(.btn-return-home:focus-visible),
 :deep(.btn-adopt-pets:focus-visible) {
-  outline: 2px solid var(--text-inverse, #ffffff) !important;
+  outline: 2px solid var(--text-inverse, #fff) !important;
   outline-offset: 3px !important;
 }
 

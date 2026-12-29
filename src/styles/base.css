@@ -40,7 +40,6 @@
   ); /* Wisteria Blue (#9DACFF) — secondary accents, tags & badges */
 
   --color-danger: oklch(52% 0.19 25deg); /* Alerts / errors */
-
   --color-warning: oklch(
     86% 0.12 198.7deg
   ); /* Electric Aqua (#64E9EE) — highlights, badges & footer accent text */
@@ -185,8 +184,8 @@
   --color-gray-500: oklch(52% 0.018 70deg);
 
   /* Surfaces */
-  --color-white: #ffffff;
-  --color-surface: #ffffff;
+  --color-white: #fff;
+  --color-surface: #fff;
 
   /* Typography roles — system stacks only, no downloads.
      Display uses the platform's rounded face where available (SF Rounded on

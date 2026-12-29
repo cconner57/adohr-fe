@@ -183,16 +183,16 @@
     &.active {
       background-color: var(--text-inverse);
       border-color: var(--text-inverse);
-      color: oklch(52% 0.22 25);
+      color: oklch(52% 0.22 25deg);
       box-shadow: 0 2px 10px oklch(0% 0 0deg / 15%);
 
       svg {
-        fill: currentColor;
+        fill: currentcolor;
       }
     }
 
     .badge {
-      background: oklch(58% 0.22 25);
+      background: oklch(58% 0.22 25deg);
       color: var(--text-inverse);
       border-radius: 50%;
       width: 20px;
@@ -299,7 +299,7 @@
 
     &.chip-fav {
       background-color: oklch(from var(--text-inverse) l c h / 20%);
-      border-color: oklch(75% 0.18 25);
+      border-color: oklch(75% 0.18 25deg);
       color: var(--text-inverse);
     }
 

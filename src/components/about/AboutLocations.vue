@@ -96,7 +96,7 @@
       color: var(--color-warning);
       text-decoration: underline;
       text-underline-offset: 4px;
-      display: inline-inline;
+      display: inline-block;
       transition: opacity var(--transition-fast);
 
       &:hover {

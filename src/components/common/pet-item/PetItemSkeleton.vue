@@ -26,7 +26,7 @@
   width: 280px;
   border-radius: var(--radius-lg, 16px);
   overflow: hidden;
-  background-color: var(--color-white, #ffffff);
+  background-color: var(--color-white, #fff);
   border: 1.5px solid var(--line-ink, oklch(from var(--text-primary) l c h / 16%));
   box-shadow: var(--shadow-sm);
   transition: translate var(--transition-slow);
@@ -65,7 +65,7 @@
     flex: 1;
     overflow: hidden;
     border-top: 1.5px solid var(--line-ink, oklch(from var(--text-primary) l c h / 16%));
-    background-color: var(--color-white, #ffffff);
+    background-color: var(--color-white, #fff);
   }
 
   .skeleton-title {

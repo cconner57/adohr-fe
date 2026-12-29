@@ -32,9 +32,9 @@ defineProps<{
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  background-color: oklch(94% 0.06 310);
-  color: oklch(35% 0.14 310);
-  border: 1px solid oklch(76% 0.12 310);
+  background-color: oklch(94% 0.06 310deg);
+  color: oklch(35% 0.14 310deg);
+  border: 1px solid oklch(76% 0.12 310deg);
   font-family: var(--font-mono);
   font-weight: 700;
   text-transform: uppercase;
@@ -45,7 +45,7 @@ defineProps<{
 
   svg {
     flex-shrink: 0;
-    color: oklch(45% 0.18 310);
+    color: oklch(45% 0.18 310deg);
   }
 
   &.special-needs-badge--sm {

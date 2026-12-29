@@ -76,7 +76,7 @@
 
     &:hover:not(:disabled) {
       transform: translateY(-2px);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      box-shadow: 0 4px 12px rgb(0 0 0 / 15%);
       text-decoration: none;
     }
 
@@ -90,7 +90,7 @@
   }
 
   .amazon-btn {
-    background-color: #ff9900;
+    background-color: #f90;
     color: #000;
   }
 
@@ -219,11 +219,11 @@
     grid-template-columns: repeat(3, 1fr);
     gap: 24px;
 
-    @media (max-width: 900px) {
+    @media (width <= 900px) {
       grid-template-columns: repeat(2, 1fr);
     }
 
-    @media (max-width: 600px) {
+    @media (width <= 600px) {
       grid-template-columns: 1fr;
     }
   }
@@ -235,7 +235,7 @@
     padding: 24px;
     display: flex;
     flex-direction: column;
-    box-shadow: var(--shadow-sm, 0 1px 3px rgba(0, 0, 0, 0.1));
+    box-shadow: var(--shadow-sm, 0 1px 3px rgb(0 0 0 / 10%));
     transition: transform 0.2s ease, box-shadow 0.2s ease;
 
     &:hover {
@@ -281,14 +281,17 @@
           background-color: var(--color-danger);
           color: var(--text-inverse);
         }
+
         &.high {
           background-color: var(--color-warning);
           color: var(--text-primary);
         }
+
         &.medium {
           background-color: var(--color-secondary);
           color: var(--text-inverse);
         }
+
         &.low {
           background-color: var(--color-gray-50, #f9fafb);
           color: var(--text-secondary);
@@ -380,7 +383,7 @@
     padding: 0;
     margin: 0;
 
-    @media (max-width: 800px) {
+    @media (width <= 800px) {
       grid-template-columns: 1fr;
     }
   }
@@ -391,7 +394,7 @@
     border-radius: var(--radius-lg);
     padding: 30px;
     position: relative;
-    box-shadow: var(--shadow-sm, 0 1px 3px rgba(0, 0, 0, 0.1));
+    box-shadow: var(--shadow-sm, 0 1px 3px rgb(0 0 0 / 10%));
 
     .step-num {
       display: flex;
