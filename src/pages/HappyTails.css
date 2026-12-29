@@ -398,3 +398,20 @@
   opacity: 1;
   transform: translateY(0);
 }
+
+@supports (rotate: random(-1deg, 1deg)) {
+  @media (prefers-reduced-motion: no-preference) and (width >= 901px) {
+    .happy-tails-page .tail-card {
+      rotate: random(-0.75deg, 0.75deg);
+      transition:
+        transform 0.3s ease,
+        rotate 0.3s ease,
+        box-shadow 0.3s ease;
+
+      &:hover,
+      &:focus-within {
+        rotate: 0deg;
+      }
+    }
+  }
+}

@@ -23,6 +23,14 @@
     ],
     "max-nesting-depth": 4,
     "color-named": "never",
-    "font-weight-notation": "numeric"
+    "font-weight-notation": "numeric",
+    "declaration-property-value-no-unknown": [
+      true,
+      {
+        "ignoreProperties": {
+          "rotate": ["/^random\\(/"]
+        }
+      }
+    ]
   }
 }

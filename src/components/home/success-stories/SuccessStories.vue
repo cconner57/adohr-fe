@@ -134,9 +134,27 @@ const stories = computed(() => {
       transform 0.2s ease,
       box-shadow 0.2s ease;
 
-    &:hover {
+    &:hover,
+    &:focus-within {
       transform: translateY(-4px);
       box-shadow: var(--shadow-md);
+    }
+  }
+}
+
+@supports (rotate: random(-1deg, 1deg)) {
+  @media (prefers-reduced-motion: no-preference) and (width >= 901px) {
+    .stories-list .story-card {
+      rotate: random(-1.25deg, 1.25deg);
+      transition:
+        transform 0.2s ease,
+        rotate 0.2s ease,
+        box-shadow 0.2s ease;
+
+      &:hover,
+      &:focus-within {
+        rotate: 0deg;
+      }
     }
   }
 }
